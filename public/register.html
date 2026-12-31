@@ -21,7 +21,7 @@ if(params.get('deleted')==='1') document.getElementById('ban').style.display='bl
 if(params.get('login')) document.getElementById('l').value=params.get('login');
 async function go(){
   const login=document.getElementById('l').value.trim(),name=document.getElementById('n').value.trim(),password=document.getElementById('p').value;
-  const r=await fetch((location.hostname.includes("onrender.com") ? "" : "https://onrender.com") + '/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login,name,password,phone:new URLSearchParams(location.search).get('phone')||''})});
+  const r=await fetch((location.hostname.includes("onrender.com") ? "" : "https://ronigram-app-2027.onrender.com") + '/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login,name,password,phone:new URLSearchParams(location.search).get('phone')||''})});
   const d=await r.json();
   if(!d.ok){document.getElementById('e').textContent=d.error;return;}
   localStorage.setItem('ronigram_login',d.login);

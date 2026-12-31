@@ -63,7 +63,7 @@ async function go() {
   e.textContent = "Подключение к серверу (Render может просыпаться 30 сек)...";
   if (btn) btn.disabled = true;
   try {
-    const apiBase = location.hostname.includes("onrender.com") ? "" : "https://onrender.com";
+    const apiBase = location.hostname.includes("onrender.com") ? "" : "https://ronigram-app-2027.onrender.com";
     const r = await fetch(apiBase + "/api/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
