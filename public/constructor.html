@@ -1,0 +1,6 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Конструктор</title>
+<style>body{font-family:sans-serif;background:#0b0f14;color:#fff;margin:0;padding:16px}input{width:100%;padding:10px;margin-bottom:10px;background:#1c1c1e;border:none;border-radius:8px;color:#fff;box-sizing:border-box}.b{width:100%;padding:14px;background:#4ea4f6;color:#fff;border:none;border-radius:12px;font-weight:700}</style><link rel="stylesheet" href="/theme.css"><link rel="icon" href="/favicon.png"></head><body>
+<h2>Конструктор темы Ronigram</h2>
+<input id="p" type="color" value="#4ea4f6"><input id="bg" type="color" value="#000000"><input id="tx" type="color" value="#ffffff">
+<button class="b" onclick="save()">Применить на сервере</button>
+<script>async function save(){await fetch('/api/theme',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({primary:document.getElementById('p').value,bg:document.getElementById('bg').value,text:document.getElementById('tx').value,radius:24})});alert('Тема сохранена');}</script><script src="/auth-guard.js"></script></body></html>

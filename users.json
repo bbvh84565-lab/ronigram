@@ -1,0 +1,737 @@
+{
+  "support": {
+    "password": "support123",
+    "name": "Support",
+    "username": "@support",
+    "bio": "Служба поддержки Ronigram",
+    "role": "admin",
+    "verified": true,
+    "settings": {
+      "private": false,
+      "notifications": true
+    },
+    "avatar": "/uploads/avatar-support-1798405035937.jpg",
+    "stars": 1172,
+    "gifts": [
+      {
+        "id": "ice_cream",
+        "name": "Мороженое",
+        "emoji": "🧋",
+        "price": 339,
+        "collection": true,
+        "from": "support",
+        "time": 1798405662847
+      },
+      {
+        "id": "ice_cream",
+        "name": "Мороженое",
+        "emoji": "🧋",
+        "price": 339,
+        "collection": true,
+        "from": "support",
+        "time": 1798405666594
+      },
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798478130476
+      },
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798478136092
+      },
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798478138157
+      },
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798636606049
+      },
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798636607063
+      },
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798636607934
+      },
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798636608749
+      },
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798636609439
+      },
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798636610237
+      },
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798636611031
+      },
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798636611833
+      },
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798636612655
+      },
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798636613459
+      },
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798636614200
+      },
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798636614935
+      }
+    ],
+    "sessions": [
+      {
+        "id": "s-1798637861893-44c28x",
+        "device": "Android устройство",
+        "ip": "127.0.0.1",
+        "userAgent": "Mozilla/5.0 (Linux; Android 14; VNE-LX1 Build/HONORVNE-L41CM; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.8154.107 Mobile Safari/537.36",
+        "time": 1798637861895,
+        "last": 1798637861895
+      },
+      {
+        "id": "s-1798638514948-gw8746",
+        "device": "Android устройство",
+        "ip": "37.215.38.212",
+        "userAgent": "Mozilla/5.0 (Android 14; Mobile; rv:162.0) Gecko/162.0 Firefox/162.0",
+        "time": 1798638514951,
+        "last": 1798638514951
+      },
+      {
+        "id": "s-1798638651885-sv2joq",
+        "device": "Android устройство",
+        "ip": "37.215.38.212",
+        "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",
+        "time": 1798638651888,
+        "last": 1798638651888
+      },
+      {
+        "id": "s-1798641277040-b9ng5t",
+        "device": "Android устройство",
+        "ip": "37.215.38.212",
+        "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",
+        "time": 1798641277041,
+        "last": 1798641277041
+      },
+      {
+        "id": "s-1798641498281-v63ifp",
+        "device": "Android устройство",
+        "ip": "37.215.38.212",
+        "userAgent": "Mozilla/5.0 (Linux; Android 14; VNE-LX1 Build/HONORVNE-L41CM; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.8154.107 Mobile Safari/537.36",
+        "time": 1798641498281,
+        "last": 1798641498281
+      }
+    ],
+    "lastSeen": 1798641503094,
+    "pinnedChats": [
+      "saved"
+    ],
+    "dmRecipients": [
+      "bjhbb",
+      "qwerty",
+      "volunteer_anna",
+      "billa"
+    ],
+    "spamFrozen": false,
+    "appealPending": true
+  },
+  "ronigram": {
+    "password": "123456",
+    "name": "Ronigram",
+    "username": "@ronigram",
+    "bio": "Служебные уведомления",
+    "role": "service",
+    "verified": true,
+    "settings": {
+      "private": false,
+      "notifications": true
+    },
+    "stars": 100,
+    "gifts": [],
+    "sessions": [],
+    "resetCode": "QTN6ZP",
+    "resetTime": 1798476078751,
+    "lastSeen": 0,
+    "dmRecipients": [],
+    "spamFrozen": false,
+    "appealPending": false
+  },
+  "deleted_bjhbb": {
+    "login": "deleted_bjhbb",
+    "originalLogin": "bjhbb",
+    "name": "Удалённый аккаунт",
+    "username": "@deleted",
+    "bio": "",
+    "role": "deleted",
+    "deleted": true,
+    "frozen": true,
+    "deletedAt": 1798468545832
+  },
+  "qwerty": {
+    "password": "Qwerty",
+    "name": "Qwerty",
+    "username": "@qwerty",
+    "bio": "",
+    "avatar": "/uploads/avatar-qwerty-1798477211114.jpg",
+    "phone": "",
+    "role": "user",
+    "verified": false,
+    "stars": 2600,
+    "gifts": [
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798563485601,
+        "gifted": true
+      }
+    ],
+    "sessions": [
+      {
+        "id": "s-1798478324240-gpapa3",
+        "device": "Android устройство",
+        "ip": "37.215.37.218",
+        "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",
+        "time": 1798478324241,
+        "last": 1798478324241
+      }
+    ],
+    "settings": {
+      "private": false,
+      "notifications": true
+    },
+    "lastSeen": 1798478676679,
+    "resetCode": "H9S7FC",
+    "resetTime": 1798478552287,
+    "frozen": false
+  },
+  "qwertyчвыв": {
+    "password": "rembo",
+    "name": "Qwertyадада",
+    "username": "@qwertyчвыв",
+    "bio": "",
+    "avatar": "",
+    "phone": "",
+    "role": "user",
+    "verified": false,
+    "stars": 100,
+    "gifts": [],
+    "sessions": [
+      {
+        "id": "s-1798482982967-mstz2q",
+        "device": "Android устройство",
+        "ip": "37.215.37.218",
+        "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",
+        "time": 1798482982967,
+        "last": 1798482982967
+      }
+    ],
+    "settings": {
+      "private": false,
+      "notifications": true
+    },
+    "lastSeen": 1798482990249,
+    "frozen": false
+  },
+  "deleted_pososite": {
+    "login": "deleted_pososite",
+    "originalLogin": "pososite",
+    "name": "Удалённый аккаунт",
+    "username": "@deleted",
+    "bio": "",
+    "role": "deleted",
+    "deleted": true,
+    "frozen": true,
+    "deletedAt": 1798544782839
+  },
+  "deleted_hshdhd": {
+    "login": "deleted_hshdhd",
+    "originalLogin": "hshdhd",
+    "name": "Удалённый аккаунт",
+    "username": "@deleted",
+    "bio": "",
+    "role": "deleted",
+    "deleted": true,
+    "frozen": true,
+    "deletedAt": 1798544786115
+  },
+  "deleted_xcfcf": {
+    "login": "deleted_xcfcf",
+    "originalLogin": "xcfcf",
+    "name": "Удалённый аккаунт",
+    "username": "@deleted",
+    "bio": "",
+    "role": "deleted",
+    "deleted": true,
+    "frozen": true,
+    "deletedAt": 1798544788220
+  },
+  "deleted_fhrh6eye6": {
+    "login": "deleted_fhrh6eye6",
+    "originalLogin": "fhrh6eye6",
+    "name": "Удалённый аккаунт",
+    "username": "@deleted",
+    "bio": "",
+    "role": "deleted",
+    "deleted": true,
+    "frozen": true,
+    "deletedAt": 1798544790478
+  },
+  "spamroni": {
+    "password": "spam123",
+    "name": "Spamroni",
+    "username": "@spamroni",
+    "bio": "Анти-фрод бот Ronigram",
+    "role": "bot",
+    "verified": true,
+    "stars": 100,
+    "gifts": [
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798636616950,
+        "gifted": true
+      }
+    ],
+    "sessions": [],
+    "settings": {
+      "private": false,
+      "notifications": true
+    },
+    "lastSeen": 0,
+    "dmRecipients": [],
+    "spamFrozen": false,
+    "appealPending": false
+  },
+  "deleted_volunteer_anna": {
+    "login": "deleted_volunteer_anna",
+    "originalLogin": "volunteer_anna",
+    "name": "Удалённый аккаунт",
+    "username": "@deleted",
+    "bio": "",
+    "role": "deleted",
+    "deleted": true,
+    "frozen": true,
+    "deletedAt": 1798559631194
+  },
+  "deleted_volunteer_max": {
+    "login": "deleted_volunteer_max",
+    "originalLogin": "volunteer_max",
+    "name": "Удалённый аккаунт",
+    "username": "@deleted",
+    "bio": "",
+    "role": "deleted",
+    "deleted": true,
+    "frozen": true,
+    "deletedAt": 1798559647989
+  },
+  "volunteer": {
+    "password": "Volunteer",
+    "name": "Волонтёры Ronigram! Напишите нам",
+    "username": "@volunteer",
+    "bio": "",
+    "avatar": "",
+    "phone": "",
+    "role": "user",
+    "verified": true,
+    "stars": 0,
+    "gifts": [
+      {
+        "id": "diamond",
+        "name": "Бриллиант",
+        "emoji": "💎",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798638950603
+      },
+      {
+        "id": "diamond",
+        "name": "Бриллиант",
+        "emoji": "💎",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798638952944
+      },
+      {
+        "id": "diamond",
+        "name": "Бриллиант",
+        "emoji": "💎",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798638954612
+      },
+      {
+        "id": "diamond",
+        "name": "Бриллиант",
+        "emoji": "💎",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798638956083
+      },
+      {
+        "id": "diamond",
+        "name": "Бриллиант",
+        "emoji": "💎",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798638957524
+      },
+      {
+        "id": "diamond",
+        "name": "Бриллиант",
+        "emoji": "💎",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798638959119
+      },
+      {
+        "id": "diamond",
+        "name": "Бриллиант",
+        "emoji": "💎",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798638960344
+      },
+      {
+        "id": "diamond",
+        "name": "Бриллиант",
+        "emoji": "💎",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798638961615
+      },
+      {
+        "id": "diamond",
+        "name": "Бриллиант",
+        "emoji": "💎",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798638970239
+      },
+      {
+        "id": "diamond",
+        "name": "Бриллиант",
+        "emoji": "💎",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798638972358
+      },
+      {
+        "id": "diamond",
+        "name": "Бриллиант",
+        "emoji": "💎",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798638973868
+      },
+      {
+        "id": "diamond",
+        "name": "Бриллиант",
+        "emoji": "💎",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798638976208
+      },
+      {
+        "id": "trophy",
+        "name": "Кубок",
+        "emoji": "🏆",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798638995426
+      },
+      {
+        "id": "ring",
+        "name": "Кольцо с бриллиантом",
+        "emoji": "💍",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798639000288
+      },
+      {
+        "id": "ring",
+        "name": "Кольцо с бриллиантом",
+        "emoji": "💍",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798639001844
+      },
+      {
+        "id": "ring",
+        "name": "Кольцо с бриллиантом",
+        "emoji": "💍",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798639003289
+      },
+      {
+        "id": "ring",
+        "name": "Кольцо с бриллиантом",
+        "emoji": "💍",
+        "price": 100,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798639004564
+      },
+      {
+        "id": "cake",
+        "name": "Торт со свечами",
+        "emoji": "🎂",
+        "price": 50,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798639019459
+      },
+      {
+        "id": "cake",
+        "name": "Торт со свечами",
+        "emoji": "🎂",
+        "price": 50,
+        "collection": false,
+        "from": "volunteer",
+        "time": 1798639021877
+      }
+    ],
+    "sessions": [
+      {
+        "id": "s-1798638729123-2xohio",
+        "device": "Android устройство",
+        "ip": "127.0.0.1",
+        "userAgent": "Mozilla/5.0 (Linux; Android 14; VNE-LX1 Build/HONORVNE-L41CM; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.8154.107 Mobile Safari/537.36",
+        "time": 1798638729125,
+        "last": 1798638729125
+      }
+    ],
+    "settings": {
+      "private": false,
+      "notifications": true
+    },
+    "lastSeen": 1798639103286,
+    "appealPending": true
+  },
+  "volunteer_anna": {
+    "password": "vol123",
+    "name": "Анна (Волонтёр)",
+    "username": "@volunteer_anna",
+    "bio": "Помогаю пользователям",
+    "role": "volunteer",
+    "stars": 100,
+    "gifts": [],
+    "sessions": [],
+    "settings": {
+      "private": false,
+      "notifications": true
+    },
+    "lastSeen": 0,
+    "dmRecipients": [],
+    "spamFrozen": false,
+    "appealPending": false,
+    "frozen": false
+  },
+  "volunteer_max": {
+    "password": "vol123",
+    "name": "Макс (Волонтёр)",
+    "username": "@volunteer_max",
+    "bio": "Поддержка и модерация",
+    "role": "volunteer",
+    "stars": 100,
+    "gifts": [],
+    "sessions": [],
+    "settings": {
+      "private": false,
+      "notifications": true
+    },
+    "lastSeen": 0,
+    "dmRecipients": [],
+    "spamFrozen": false,
+    "appealPending": false,
+    "frozen": false
+  },
+  "billa": {
+    "password": "bilka7",
+    "name": "Bip",
+    "username": "@billa",
+    "bio": "",
+    "avatar": "",
+    "phone": "",
+    "role": "user",
+    "verified": false,
+    "stars": 1661,
+    "gifts": [
+      {
+        "id": "bell_gold",
+        "name": "Золотой колокольчик",
+        "emoji": "🔔",
+        "price": 725,
+        "collection": true,
+        "from": "support",
+        "time": 1798636323010,
+        "gifted": true
+      },
+      {
+        "id": "torch",
+        "name": "Факел",
+        "emoji": "🗽",
+        "price": 339,
+        "collection": true,
+        "from": "billa",
+        "time": 1798636330481
+      }
+    ],
+    "sessions": [
+      {
+        "id": "s-1798636251763-luoekv",
+        "device": "Android устройство",
+        "ip": "109.64.216.110",
+        "userAgent": "Mozilla/5.0 (Linux; Android 13; Redmi Note 11 Build/TKQ1.221114.001) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.7049.79 Mobile Safari/537.36 XiaoMi/MiuiBrowser/14.69.0-gn",
+        "time": 1798636251763,
+        "last": 1798636251763
+      }
+    ],
+    "settings": {
+      "private": false,
+      "notifications": true
+    },
+    "lastSeen": 1798636606589,
+    "dmRecipients": [
+      "support"
+    ]
+  },
+  "jdkd": {
+    "password": "nedjdrb",
+    "name": "Ndndn",
+    "username": "@jdkd",
+    "bio": "",
+    "avatar": "",
+    "phone": "",
+    "role": "user",
+    "verified": false,
+    "stars": 100,
+    "gifts": [],
+    "sessions": [
+      {
+        "id": "s-1798638733047-kjotmi",
+        "device": "Android устройство",
+        "ip": "204.202.3.246",
+        "userAgent": "Mozilla/5.0 (Linux; Android 13; Redmi Note 11 Build/TKQ1.221114.001) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.7049.79 Mobile Safari/537.36 XiaoMi/MiuiBrowser/14.69.0-gn",
+        "time": 1798638733047,
+        "last": 1798638733047
+      }
+    ],
+    "settings": {
+      "private": false,
+      "notifications": true
+    },
+    "lastSeen": 1798638745610
+  }
+}

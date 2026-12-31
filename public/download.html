@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Скачать Ronigram</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+  body { font-family: -apple-system, Roboto, Arial, sans-serif; background: #000; color: #fff; text-align: center; padding: 28px 20px 80px; }
+  h1 { font-size: 22px; margin-bottom: 6px; }
+  p { color: #8a9aa9; font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
+  .b { display: block; max-width: 380px; margin: 10px auto; padding: 15px; border-radius: 28px; text-decoration: none; font-weight: 700; font-size: 15px; border: none; cursor: pointer; width: 100%; box-sizing: border-box; }
+  .blue { background: #4ea4f6; color: #fff; }
+  .green { background: #4cd964; color: #000; }
+  .purple { background: #b25cff; color: #fff; }
+  .tg { background: #229ED9; color: #fff; }
+  .wa { background: #25D366; color: #000; }
+  .gray { background: #1c1c1e; color: #fff; }
+  .disabled { opacity: .45; pointer-events: none; }
+  .status { max-width: 420px; margin: 0 auto 14px; background: #151517; border: 1px solid #232326; border-radius: 14px; padding: 12px 16px; font-size: 14px; }
+  .ok { color: #4cd964; font-weight: 700; }
+  .no { color: #ff8a8a; font-weight: 700; }
+  .note { max-width: 420px; margin: 14px auto; background: #151517; border: 1px solid #232326; border-radius: 14px; padding: 14px 16px; text-align: left; font-size: 13px; color: #b8c0c8; line-height: 1.55; }
+  code { background: #242f3d; padding: 2px 6px; border-radius: 6px; color: #8cc8ff; }
+  .row-btns { display: flex; gap: 8px; max-width: 380px; margin: 10px auto; }
+  .row-btns .b { margin: 0; flex: 1; padding: 14px 8px; font-size: 14px; }
+  #toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.88); color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 99999; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <h1>📱 Ronigram для Android</h1>
+  <p>Скачайте APK или отправьте друзьям в Telegram / WhatsApp.</p>
+
+  <div class="status" id="status">Проверяем наличие APK...</div>
+
+  <a class="b blue" id="apkBtn" href="/Ronigram.apk" download>⬇ Скачать Ronigram.apk</a>
+
+  <div class="row-btns">
+    <button class="b tg" onclick="shareTo('telegram')">✈️ В Telegram</button>
+    <button class="b wa" onclick="shareTo('whatsapp')">💬 В WhatsApp</button>
+  </div>
+
+  <button class="b purple" onclick="shareFile()">📤 Поделиться APK (системное меню)</button>
+  <button class="b green" onclick="shareLink()">🔗 Поделиться ссылкой</button>
+  <a class="b gray" href="/chats">← Открыть Ronigram в браузере</a>
+
+  <div class="note">
+    <b>Если кнопки выше не открывают файл:</b><br>
+    В Termux выполни:<br>
+    <code>~/ronigram/share_apk.sh</code><br>
+    Откроется системное меню Android → выбери <b>Telegram</b> или <b>WhatsApp</b>.<br><br>
+    Или вручную: файловый менеджер → <code>Download → Ronigram.apk</code> → «Поделиться».
+  </div>
+
+  <div id="toast"></div>
+
+<script>
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+async function check() {
+  try {
+    const r = await fetch('/api/apk-status');
+    const d = await r.json();
+    const st = document.getElementById('status');
+    const btn = document.getElementById('apkBtn');
+    if (d.exists) {
+      const mb = (d.size / 1024 / 1024).toFixed(2);
+      st.innerHTML = '<span class="ok">✓ APK готов</span> · размер: ' + mb + ' МБ';
+      btn.classList.remove('disabled');
+    } else {
+      st.innerHTML = '<span class="no">✗ APK не найден</span> в папке public';
+      btn.classList.add('disabled');
+    }
+  } catch (e) {
+    document.getElementById('status').textContent = 'Не удалось проверить статус APK';
+  }
+}
+
+async function getApkFile() {
+  const res = await fetch('/Ronigram.apk');
+  if (!res.ok) throw new Error('APK не найден');
+  const blob = await res.blob();
+  return new File([blob], 'Ronigram.apk', { type: 'application/vnd.android.package-archive' });
+}
+
+async function shareFile() {
+  try {
+    const file = await getApkFile();
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Ronigram', text: 'Приложение Ronigram' });
+      toast('Отправлено');
+    } else {
+      toast('Системное меню недоступно. Запусти ~/ronigram/share_apk.sh в Termux');
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') toast('Ошибка: ' + e.message);
+  }
+}
+
+async function shareTo(app) {
+  try {
+    const file = await getApkFile();
+
+    // Если браузер поддерживает Web Share с файлами — открываем системное меню
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: 'Ronigram',
+        text: 'Приложение Ronigram — мессенджер'
+      });
+      return;
+    }
+
+    // Fallback — схемы
+    const link = location.origin + '/download';
+    const text = encodeURIComponent('Скачай Ronigram — мессенджер: ' + link);
+    if (app === 'telegram') {
+      location.href = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('Ronigram — мессенджер');
+    } else if (app === 'whatsapp') {
+      location.href = 'https://wa.me/?text=' + text;
+    }
+    toast('Открываем ' + (app === 'telegram' ? 'Telegram' : 'WhatsApp') + '…');
+  } catch (e) {
+    if (e.name !== 'AbortError') toast('Ошибка: ' + e.message);
+  }
+}
+
+async function shareLink() {
+  const url = location.origin + '/download';
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'Ronigram', text: 'Скачай Ronigram — мессенджер', url });
+    } else {
+      await navigator.clipboard.writeText(url);
+      toast('Ссылка скопирована');
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') toast('Не удалось');
+  }
+}
+
+check();
+</script>
+<script src="/auth-guard.js"></script>
+</body>
+</html>

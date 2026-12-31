@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чат</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, Roboto, Arial, sans-serif;
+    margin: 0; height: 100vh; display: flex; flex-direction: column;
+    color: #111;
+    
+  }
+
+  html[data-theme="dark"] body, body {
+    background-color: #0b141a;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'><defs><pattern id='p' width='130' height='130' patternUnits='userSpaceOnUse'><g fill='none' stroke='%23203344' stroke-width='1.4' opacity='0.5'><circle cx='20' cy='20' r='7'/><path d='M62 8 l4 8 8 1 -6 6 2 8 -8 -4 -8 4 2 -8 -6 -6 8 -1z'/><path d='M96 38 q6 -10 12 0 q6 -10 12 0 q0 10 -12 16 q-12 -6 -12 -16z'/><path d='M26 72 q0 -10 10 -10 q8 0 10 8 q6 -2 8 4 q2 6 -6 8 l-22 0 q-8 0 -8 -6 q0 -4 8 -4z'/><path d='M80 92 l10 -14 10 14 -10 4z'/><circle cx='110' cy='20' r='4'/><path d='M10 104 l6 -12 6 12 -6 4z'/><path d='M102 102 q4 -8 8 0 q4 -8 8 0 q0 8 -8 12 q-8 -4 -8 -12z'/><path d='M60 114 q8 -6 16 0 q-8 6 -16 0z'/></g></pattern></defs><rect width='100%' height='100%' fill='url(%23p)'/></svg>"), linear-gradient(180deg, #0b141a 0%, #111b21 100%);
+    background-size: 260px 260px, cover;
+    background-attachment: fixed, fixed;
+  }
+  html[data-theme="light"] body {
+    background-color: #8ecf8e;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'><defs><pattern id='p' width='130' height='130' patternUnits='userSpaceOnUse'><g fill='none' stroke='%233f7f4a' stroke-width='1.4' opacity='0.16'><circle cx='20' cy='20' r='7'/><path d='M62 8 l4 8 8 1 -6 6 2 8 -8 -4 -8 4 2 -8 -6 -6 8 -1z'/><path d='M96 38 q6 -10 12 0 q6 -10 12 0 q0 10 -12 16 q-12 -6 -12 -16z'/><path d='M26 72 q0 -10 10 -10 q8 0 10 8 q6 -2 8 4 q2 6 -6 8 l-22 0 q-8 0 -8 -6 q0 -4 8 -4z'/><path d='M80 92 l10 -14 10 14 -10 4z'/><circle cx='110' cy='20' r='4'/><path d='M10 104 l6 -12 6 12 -6 4z'/><path d='M102 102 q4 -8 8 0 q4 -8 8 0 q0 8 -8 12 q-8 -4 -8 -12z'/><path d='M60 114 q8 -6 16 0 q-8 6 -16 0z'/></g></pattern></defs><rect width='100%' height='100%' fill='url(%23p)'/></svg>"), linear-gradient(180deg, #b8e0b8 0%, #7ec87e 100%);
+    background-size: 260px 260px, cover;
+    background-attachment: fixed, fixed;
+  }
+
+  header { background: rgba(23,33,43,.92); padding: 10px 12px; display: flex; gap: 8px; align-items: center; }
+  header a { color: #4ea4f6; text-decoration: none; font-size: 20px; }
+  .hdr-av { width: 38px; height: 38px; border-radius: 50%; background: #4ea4f6; display: flex; align-items: center; justify-content: center; font-weight: 700; overflow: hidden; cursor: pointer; flex-shrink: 0; color: #fff; }
+  .hdr-av img { width: 100%; height: 100%; object-fit: cover; }
+  .hdr-info { flex: 1; min-width: 0; cursor: pointer; }
+  .hdr-name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+  .tick { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; background: #4ea4f6; color: #fff; font-size: 9px; font-weight: 900; flex-shrink: 0; }
+  .hdr-status { font-size: 12px; color: #8a9aa9; margin-top: 1px; height: 15px; }
+  .hdr-btn { background: #242f3d; border: none; color: #cfd8e3; border-radius: 10px; padding: 8px 9px; font-size: 15px; cursor: pointer; flex-shrink: 0; }
+  .hdr-btn.del { background: #ff3b6b; color: #fff; }
+  .pinned-banner { background: #17212b; border-bottom: 1px solid #0b1218; padding: 8px 12px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #fff; }
+  .pinned-banner #pinnedText { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #cfd8e3; }
+  .pinned-banner button { background: none; border: none; color: #8a9aa9; font-size: 14px; cursor: pointer; }
+  #chat { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .msg { max-width: 82%; padding: 8px 12px 4px; border-radius: 16px 16px 16px 6px; background: #fff; color: #111; align-self: flex-start; white-space: pre-wrap; line-height: 1.4; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  .msg.me { background: #dcf8c6; color: #111; border-radius: 16px 16px 6px 16px; align-self: flex-end; }
+  .msg.sticker { background: transparent; padding: 0; font-size: 62px; line-height: 1; box-shadow: none; }
+  .msg.voice { background: transparent; padding: 0; box-shadow: none; max-width: 86%; }
+  .msg .sender { font-size: 11px; color: #1f5fa8; font-weight: 600; margin-bottom: 3px; }
+  .msg .meta { display: flex; justify-content: flex-end; align-items: center; gap: 3px; font-size: 10px; color: #667; margin-top: 2px; }
+  .msg.sticker .meta, .msg.voice .meta { color: #2a4a2a; }
+  .tick2 { font-size: 12px; color: #667; }
+  .tick2.read { color: #1f7ae0; }
+  .fwd-label { font-size: 11px; color: #1f5fa8; margin-bottom: 3px; }
+  .edited-label { font-size: 10px; color: #667; margin-left: 4px; }
+  .msg-btn { position: absolute; top: 4px; background: rgba(0,0,0,.08); border: none; color: #333; border-radius: 8px; font-size: 12px; padding: 2px 6px; cursor: pointer; }
+  .msg-btn.forward { right: 4px; }
+  .msg-btn.pin { right: 26px; }
+  .msg-btn.del { right: 48px; background: rgba(255,59,107,.7); color: #fff; }
+  .msg-btn.edit { right: 70px; }
+  .msg-btn.react { right: 92px; background: rgba(78,164,246,.6); color: #fff; }
+  .msg.sticker .msg-btn, .msg.voice .msg-btn { top: 0; }
+  .attachment-img { max-width: 100%; max-height: 320px; border-radius: 10px; display: block; margin: 4px 0; cursor: zoom-in; }
+  .attachment-video { max-width: 100%; max-height: 320px; border-radius: 10px; display: block; margin: 4px 0; }
+  .attachment-file { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,.06); padding: 8px 10px; border-radius: 10px; text-decoration: none; color: #1f3d1f; margin: 4px 0; }
+  .attachment-file .file-icon { font-size: 22px; }
+  .attachment-file .file-meta { font-size: 13px; }
+  .attachment-file .file-size { font-size: 11px; color: #5a7a5a; }
+  .reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .reaction { background: rgba(0,0,0,.08); border-radius: 10px; padding: 2px 8px; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; border: 1px solid transparent; color: #111; }
+  .reaction.mine { border-color: #4ea4f6; background: #bfe3ff; }
+  .react-panel { display: flex; gap: 4px; background: #1c2733; padding: 6px 8px; border-radius: 14px; position: absolute; top: -38px; right: 0; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,.5); }
+  .react-panel button { background: none; border: none; font-size: 20px; cursor: pointer; padding: 2px; }
+  .gift-msg { display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg,#2b1740,#4a2a6b); border-radius: 14px; padding: 10px 14px; color: #fff; }
+  .gift-msg .g-emoji { font-size: 40px; }
+  .gift-msg .g-text { font-weight: 700; font-size: 14px; }
+  .gift-msg .g-sub { color: #d4a5ff; font-size: 12px; }
+  .voice-msg { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 18px; padding: 8px 12px; min-width: 220px; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  .msg.me .voice-msg { background: #dcf8c6; }
+  .v-play { width: 44px; height: 44px; border-radius: 50%; background: #4caf50; color: #fff; border: none; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .v-body { flex: 1; min-width: 0; }
+  .v-wave { display: flex; align-items: center; gap: 2px; height: 22px; margin-bottom: 4px; }
+  .v-bar { width: 3px; background: #9ad19a; border-radius: 2px; }
+  .v-bar.played { background: #4caf50; }
+  .v-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #4f7a4f; }
+  .v-time { font-weight: 500; }
+  .v-transcribe { background: #e6f5e6; color: #2e7d32; border: none; border-radius: 8px; padding: 2px 6px; font-size: 12px; cursor: pointer; }
+  .empty { text-align: center; color: #2a4a2a; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .empty-icon { font-size: 56px; }
+  .empty button { background: #4ea4f6; color: #fff; border: none; border-radius: 20px; padding: 12px 20px; font-weight: 700; cursor: pointer; font-size: 14px; }
+  .sticker-panel { display: none; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 8px; background: #17212b; max-height: 190px; overflow-y: auto; }
+  .sticker-panel.show { display: grid; }
+  .sticker-item { font-size: 26px; background: #242f3d; border: none; border-radius: 10px; padding: 6px 0; cursor: pointer; }
+  footer { padding: 8px 10px 10px; }
+  .input-bar { display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 28px; padding: 4px 6px 4px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
+  .input-bar input { flex: 1; border: none; outline: none; background: transparent; font-size: 16px; padding: 10px 4px; color: #111; min-width: 0; }
+  .input-bar button { background: none; border: none; font-size: 22px; cursor: pointer; padding: 6px; color: #555; }
+  .input-bar .ib-mic { background: #4ea4f6; color: #fff; width: 42px; height: 42px; border-radius: 50%; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .input-bar .ib-mic.rec { background: #ff3b6b; }
+  #fwdModal, #searchModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 100; align-items: flex-end; justify-content: center; }
+  #fwdModal.show, #searchModal.show { display: flex; }
+  .modal-box { background: #1c1c1e; color: #fff; width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 16px; max-height: 70vh; overflow-y: auto; }
+  .modal-box h3 { margin: 0 0 12px; font-size: 16px; text-align: center; }
+  .fwd-item { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 12px; cursor: pointer; }
+  .fwd-item:hover { background: #2a2a2e; }
+  .fwd-av { width: 40px; height: 40px; border-radius: 50%; background: #4ea4f6; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; overflow: hidden; }
+  .fwd-av img { width: 100%; height: 100%; object-fit: cover; }
+  .fwd-name { font-weight: 600; font-size: 14px; }
+  .fwd-sub { font-size: 12px; color: #8a9aa9; }
+  .cancel { width: 100%; margin-top: 10px; padding: 14px; border: none; border-radius: 24px; background: #2a2a2e; color: #fff; font-weight: 700; cursor: pointer; }
+  #sInput { width: 100%; padding: 12px; background: #242f3d; border: none; border-radius: 12px; color: #fff; font-size: 15px; outline: none; margin-bottom: 10px; }
+  .s-res { padding: 10px; border-bottom: 1px solid #2a2a2e; cursor: pointer; }
+  .s-res .s-meta { font-size: 11px; color: #8a9aa9; margin-bottom: 2px; }
+  .s-res .s-text { font-size: 14px; }
+  #toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.85); color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 14px; z-index: 99999; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<header>
+  <a href="/chats">←</a>
+  <div class="hdr-av" id="hdrAv" onclick="openProfile()">R</div>
+  <div class="hdr-info" onclick="openProfile()">
+    <div class="hdr-name" id="t"></div>
+    <div class="hdr-status" id="status"></div>
+  </div>
+  <button class="hdr-btn" onclick="openSearch()" title="Поиск по сообщениям">🔍</button>
+  <button class="hdr-btn" id="clearBtn" onclick="clearChat()" title="Очистить">🧹</button>
+  <button class="hdr-btn del" id="delBtn" style="display:none" onclick="deleteChat()" title="Удалить">🗑</button>
+</header>
+
+<div class="pinned-banner" id="pinnedBanner" style="display:none">
+  <span>📌</span>
+  <span id="pinnedText"></span>
+  <button onclick="unpinMessage()">✕</button>
+</div>
+
+<div id="chat"></div>
+<div class="sticker-panel" id="stickerPanel"></div>
+
+<footer>
+  <div class="input-bar">
+    <button class="ib-emoji" onclick="toggleStickers()" title="Стикеры">😊</button>
+    <input id="m" placeholder="Сообщение" autocomplete="off">
+    <button class="ib-gift" onclick="openGift()" title="Подарок">🎁</button>
+    <button class="ib-attach" onclick="pickFile()" title="Прикрепить файл">📎</button>
+    <button id="mic" class="ib-mic" onclick="micOrSend()" title="Голосовое / Отправить">🎤</button>
+  </div>
+  <input type="file" id="fileInput" style="display:none" onchange="onFile(event)">
+</footer>
+
+<div id="fwdModal">
+  <div class="modal-box">
+    <h3>Переслать сообщение</h3>
+    <div id="fwdList"></div>
+    <button class="cancel" onclick="closeFwd()">Отмена</button>
+  </div>
+</div>
+
+<div id="searchModal">
+  <div class="modal-box">
+    <h3>Поиск по сообщениям</h3>
+    <input id="sInput" placeholder="Введите текст..." oninput="doSearch()">
+    <div id="sResults"></div>
+    <button class="cancel" onclick="closeSearch()">Закрыть</button>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get('id') || 'saved';
+const me = localStorage.getItem('ronigram_login') || 'me';
+const chat = document.getElementById('chat');
+
+const isOfficial = (id === 'ronigram' || id === 'dm:ronigram');
+const isDm = id.startsWith('dm:');
+const isGroup = id.startsWith('group:');
+const groupId = isGroup ? id.slice(6) : null;
+const peerLogin = isDm ? id.slice(3).toLowerCase() : (isOfficial ? 'ronigram' : '');
+
+function dmKey(a, b) { return [a, b].map(x => String(x).toLowerCase()).sort().join('|'); }
+const chatKey = isDm ? dmKey(me, peerLogin) : (isGroup ? 'group:' + groupId : id);
+
+let messages = [];
+let fwdIndex = -1;
+let peerOnline = false;
+let peerLastSeen = 0;
+let peerTyping = false;
+let typingHideTimer = null;
+let group = null;
+let canPost = true;
+let userFrozen = false;
+let isAdminMe = false;
+
+const REACTIONS = ['❤️','👍','😂','🔥','😢','😡','🎉','👏'];
+
+if (isDm) document.getElementById('delBtn').style.display = 'block';
+if (isOfficial) {
+  document.getElementById('clearBtn').style.display = 'none';
+  document.getElementById('delBtn').style.display = 'none';
+}
+
+document.getElementById('t').innerHTML = isOfficial ? 'Ronigram <span class="tick">✓</span>' : (isDm ? escapeHtml(id.slice(3)) : (isGroup ? 'Загрузка...' : 'Избранное'));
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+function sendToast(msg) { return showToast(msg); }
+
+function formatVoiceTime(sec) {
+  if (!isFinite(sec)) return '00:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+function onVoiceMeta(audio) {
+  const wrap = audio.closest('.voice-msg');
+  if (!wrap) return;
+  const el = wrap.querySelector('.v-time');
+  if (el) el.textContent = formatVoiceTime(audio.duration);
+}
+function toggleVoicePlay(btn) {
+  const wrap = btn.closest('.voice-msg');
+  const audio = wrap.querySelector('audio');
+  if (!audio) return;
+  const bars = wrap.querySelectorAll('.v-bar');
+  if (audio.paused) {
+    document.querySelectorAll('.voice-msg audio').forEach(a => {
+      if (a !== audio) {
+        a.pause();
+        const b = a.closest('.voice-msg').querySelector('.v-play');
+        if (b) b.textContent = '▶';
+      }
+    });
+    audio.play();
+    btn.textContent = '⏸';
+  } else {
+    audio.pause();
+    btn.textContent = '▶';
+  }
+  audio.onended = () => {
+    btn.textContent = '▶';
+    bars.forEach(b => b.classList.remove('played'));
+    audio.currentTime = 0;
+  };
+  audio.ontimeupdate = () => {
+    const dur = audio.duration || 1;
+    const frac = audio.currentTime / dur;
+    const n = Math.floor(frac * bars.length);
+    bars.forEach((b, i) => b.classList.toggle('played', i < n));
+    const el = wrap.querySelector('.v-time');
+    if (el) el.textContent = formatVoiceTime(audio.currentTime);
+  };
+}
+function renderVoice(m) {
+  const heights = [6,10,14,8,12,18,10,14,8,16,12,6,10,18,14,8,12,16,10,14,8,12,18,10,14,8,12,10];
+  const bars = heights.map(h => `<span class="v-bar" style="height:${h}px"></span>`).join('');
+  return `<div class="voice-msg">
+    <button class="v-play" onclick="toggleVoicePlay(this)">▶</button>
+    <div class="v-body">
+      <div class="v-wave">${bars}</div>
+      <div class="v-meta">
+        <span class="v-time">00:00</span>
+        <button class="v-transcribe" onclick="showToast('Транскрипция пока недоступна')">→A</button>
+      </div>
+    </div>
+    <audio src="${m.url}" preload="metadata" onloadedmetadata="onVoiceMeta(this)"></audio>
+  </div>`;
+}
+
+(async () => {
+  try {
+    const r = await fetch('/api/me?login=' + encodeURIComponent(me));
+    const d = await r.json();
+    if (d.ok) {
+      userFrozen = !!(d.frozen || d.spamFrozen);
+      if (d.role === 'admin') isAdminMe = true;
+    }
+    if (userFrozen && id !== 'dm:spamroni' && id !== 'spamroni') {
+      document.getElementById('m').disabled = true;
+      document.getElementById('m').placeholder = 'Аккаунт заморожен — только чтение';
+      document.getElementById('mic').disabled = true;
+    }
+  } catch(e){}
+})();
+
+function openProfile() {
+  if (id === 'saved') return;
+  if (isGroup) return;
+  location.href = '/profile?user=' + encodeURIComponent(isOfficial ? 'ronigram' : id.slice(3));
+}
+
+function updateStatus() {
+  const el = document.getElementById('status');
+  if (isGroup) return;
+  if (!peerLogin) { el.textContent = ''; return; }
+  if (peerTyping) { el.textContent = 'печатает...'; el.style.color = '#4ea4f6'; return; }
+  if (peerOnline) { el.textContent = 'в сети'; el.style.color = '#4cd964'; return; }
+  if (peerLastSeen) {
+    const d = new Date(peerLastSeen);
+    el.textContent = 'был(а) в ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  } else el.textContent = 'не в сети';
+  el.style.color = '#8a9aa9';
+}
+
+async function loadHeader() {
+  if (isGroup) {
+    const r = await fetch('/api/group/' + encodeURIComponent(groupId));
+    const d = await r.json();
+    if (d.ok) {
+      group = d.group;
+      document.getElementById('t').innerHTML = escapeHtml(group.name);
+      document.getElementById('status').textContent = (group.type === 'channel' ? '📢 Канал' : '👥 Группа') + ' · ' + group.membersCount + ' участников';
+      document.getElementById('hdrAv').textContent = group.type === 'channel' ? '📢' : '👥';
+      document.getElementById('hdrAv').style.background = group.type === 'channel' ? '#b25cff' : '#4ea4f6';
+      canPost = group.type !== 'channel' || (group.admins || []).includes(me);
+      if (!canPost) {
+        document.getElementById('m').disabled = true;
+        document.getElementById('m').placeholder = 'Только админ может публиковать';
+        document.getElementById('mic').disabled = true;
+      }
+    }
+    return;
+  }
+  if (!peerLogin) return;
+  try {
+    const r = await fetch('/api/profile/' + encodeURIComponent(peerLogin));
+    const d = await r.json();
+    if (!d.ok) return;
+    const a = document.getElementById('hdrAv');
+    if (d.avatar) a.innerHTML = '<img src="' + d.avatar + '">';
+    else a.textContent = (d.name || peerLogin)[0].toUpperCase();
+    document.getElementById('t').innerHTML = escapeHtml(d.name || peerLogin) + (d.verified ? ' <span class="tick">✓</span>' : '');
+    if (d.lastSeen) peerLastSeen = d.lastSeen;
+    if (d.deleted) {
+      document.getElementById('delBtn').style.display = 'block';
+      document.getElementById('clearBtn').style.display = 'block';
+    }
+    updateStatus();
+  } catch (e) {}
+}
+loadHeader();
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1024/1024).toFixed(2) + ' MB';
+}
+
+function renderAttachment(att) {
+  if (!att || !att.url) return '';
+  if (att.kind === 'image') {
+    return `<img class="attachment-img" src="${att.url}" onclick="window.open('${att.url}','_blank')">`;
+  }
+  if (att.kind === 'video') {
+    return `<video class="attachment-video" controls src="${att.url}"></video>`;
+  }
+  return `<a class="attachment-file" href="${att.url}" target="_blank" download="${escapeHtml(att.name||'file')}">
+    <span class="file-icon">📎</span>
+    <span class="file-meta">${escapeHtml(att.name||'файл')}<div class="file-size">${formatSize(att.size||0)}</div></span>
+  </a>`;
+}
+
+function renderReactions(m) {
+  if (!m.reactions) return '';
+  const entries = Object.entries(m.reactions).filter(([e, arr]) => arr && arr.length);
+  if (!entries.length) return '';
+  return '<div class="reactions">' + entries.map(([emoji, arr]) =>
+    `<span class="reaction${arr.includes(me) ? ' mine' : ''}" onclick="toggleReaction(${m.time}, '${emoji}')">${emoji} ${arr.length}</span>`
+  ).join('') + '</div>';
+}
+
+function renderMessage(m, idx) {
+  const isVoice = m.type === 'voice';
+  const wrap = document.createElement('div');
+  wrap.className = 'msg' + (m.from === me ? ' me' : '') + (m.type === 'sticker' ? ' sticker' : '') + (isVoice ? ' voice' : '');
+  wrap.dataset.time = m.time;
+  let inner = '';
+  if (m.forwarded) inner += '<div class="fwd-label">↪ Переслано от ' + escapeHtml(m.fwdFrom || 'пользователя') + '</div>';
+  if (isGroup && m.from !== me) inner += '<div class="sender">' + escapeHtml(m.from) + '</div>';
+  if (m.type === 'gift') {
+    inner += '<div class="gift-msg"><div class="g-emoji">' + (m.giftEmoji || '🎁') + '</div><div><div class="g-text">' + escapeHtml(m.giftName || 'Подарок') + '</div></div></div>';
+  } else if (isVoice) {
+    inner += renderVoice(m);
+  } else if (m.type === 'sticker') {
+    inner += '<span>' + escapeHtml(m.text) + '</span>';
+  } else {
+    if (m.attachment) inner += renderAttachment(m.attachment);
+    if (m.text) inner += '<span>' + escapeHtml(m.text) + '</span>';
+  }
+  inner += renderReactions(m);
+  const time = new Date(m.time).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  let tickHtml = '';
+  if (m.from === me && !isGroup) tickHtml = '<span class="tick2' + (m.read ? ' read' : '') + '">' + (m.read ? '✓✓' : '✓') + '</span>';
+  const editedLabel = m.edited ? '<span class="edited-label">изменено</span>' : '';
+  inner += '<div class="meta">' + editedLabel + time + ' ' + tickHtml + '</div>';
+
+  if (!isGroup || canPost) inner += '<button class="msg-btn pin" onclick="pinMessage(' + m.time + ')" title="Закрепить">📌</button>';
+  if (m.from === me && m.type !== 'voice' && m.type !== 'sticker' && m.type !== 'gift') inner += '<button class="msg-btn edit" onclick="editMessage(' + m.time + ')" title="Изменить">✏️</button>';
+  if (m.from === me || isAdminMe) inner += '<button class="msg-btn del" onclick="deleteMsg(' + m.time + ')" title="Удалить">🗑</button>';
+  inner += '<button class="msg-btn react" onclick="openReactPanel(this, ' + m.time + ')" title="Реакция">😊</button>';
+  inner += '<button class="msg-btn forward" onclick="openFwd(' + idx + ')" title="Переслать">↪</button>';
+
+  wrap.innerHTML = inner;
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function removeEmpty() { const e = document.getElementById('emptyState'); if (e) e.remove(); }
+function showEmpty() {
+  if (document.getElementById('emptyState')) return;
+  const e = document.createElement('div');
+  e.id = 'emptyState';
+  e.className = 'empty';
+  e.innerHTML = '<div class="empty-icon">💬</div><div>Сообщений пока нет</div>';
+  if (canPost) e.innerHTML += '<button onclick="toggleStickers(true)">Отправить стикер 😊</button>';
+  chat.appendChild(e);
+}
+function add(m) { removeEmpty(); messages.push(m); renderMessage(m, messages.length - 1); }
+
+async function loadMessages() {
+  const url = isGroup
+    ? '/api/group/messages?id=' + encodeURIComponent(groupId)
+    : '/api/messages?id=' + encodeURIComponent(id) + '&login=' + encodeURIComponent(me);
+  const r = await fetch(url);
+  const d = await r.json();
+  messages = [];
+  chat.innerHTML = '';
+  (d.messages || []).forEach(m => { messages.push(m); renderMessage(m, messages.length - 1); });
+  if (!messages.length) showEmpty();
+  markRead();
+}
+loadMessages();
+
+async function loadPinned() {
+  const r = await fetch('/api/messages/pin?id=' + encodeURIComponent(id) + '&login=' + encodeURIComponent(me));
+  const d = await r.json();
+  if (d.ok && d.pinned) {
+    document.getElementById('pinnedBanner').style.display = 'flex';
+    document.getElementById('pinnedText').textContent = (d.pinned.text || '').slice(0, 80);
+  } else {
+    document.getElementById('pinnedBanner').style.display = 'none';
+  }
+}
+loadPinned();
+
+async function pinMessage(time) {
+  const r = await fetch('/api/messages/pin', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id, login: me, time }) });
+  const d = await r.json();
+  if (!d.ok) { showToast(d.error || 'Ошибка'); return; }
+  loadPinned();
+}
+async function unpinMessage() {
+  await fetch('/api/messages/unpin', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id, login: me }) });
+  loadPinned();
+}
+
+const s = io();
+s.on('connect', () => s.emit('online', me));
+
+s.on('new-message', m => { if (m.id === id || m.key === chatKey || m.key === id) { add(m); if (m.from !== me) markRead(); } });
+s.on('group-message', m => { if (isGroup && m.groupId === groupId) { add(m); if (m.from !== me) markRead(); } else if (m.key === chatKey) { add(m); if (m.from !== me) markRead(); } });
+
+s.on('messages:read', ({ id: rid, key: rkey }) => {
+  if (rid !== id && rkey !== chatKey) return;
+  document.querySelectorAll('.tick2').forEach(t => { t.textContent = '✓✓'; t.classList.add('read'); });
+  messages.forEach(m => { if (m.from === me) m.read = true; });
+});
+
+s.on('online-list', list => { peerOnline = Array.isArray(list) && list.includes(peerLogin); updateStatus(); });
+s.on('presence', ({ login, online, lastSeen }) => {
+  if (login !== peerLogin) return;
+  peerOnline = online; if (lastSeen) peerLastSeen = lastSeen; updateStatus();
+});
+s.on('typing', ({ from, typing }) => {
+  if (from !== peerLogin) return;
+  peerTyping = typing; updateStatus();
+  if (typing) { clearTimeout(typingHideTimer); typingHideTimer = setTimeout(() => { peerTyping = false; updateStatus(); }, 4000); }
+});
+s.on('message:pinned', ({ id: rid, key: rkey, pinned }) => {
+  if (rid !== id && rkey !== chatKey) return;
+  if (pinned) {
+    document.getElementById('pinnedBanner').style.display = 'flex';
+    document.getElementById('pinnedText').textContent = (pinned.text || '').slice(0, 80);
+  } else document.getElementById('pinnedBanner').style.display = 'none';
+});
+
+s.on('message:reaction', ({ id: rid, key: rkey, time, reactions }) => {
+  if (rid !== id && rkey !== chatKey) return;
+  const m = messages.find(x => x.time === time);
+  if (m) { m.reactions = reactions; redraw(); }
+});
+
+s.on('message:edited', ({ id: rid, key: rkey, time, text, edited, editedAt }) => {
+  if (rid !== id && rkey !== chatKey) return;
+  const m = messages.find(x => x.time === time);
+  if (m) { m.text = text; m.edited = true; m.editedAt = editedAt; redraw(); }
+});
+
+s.on('message:deleted', ({ id: rid, key: rkey, time }) => {
+  if (rid !== id && rkey !== chatKey) return;
+  messages = messages.filter(m => m.time !== time);
+  redraw();
+});
+
+function redraw() {
+  chat.innerHTML = '';
+  if (!messages.length) showEmpty();
+  else messages.forEach((m, i) => renderMessage(m, i));
+}
+
+async function sendMessage(text, type) {
+  if (!text || !canPost) return;
+  if (userFrozen && id !== 'dm:spamroni' && id !== 'spamroni') { showToast('🚫 Аккаунт заморожен'); return; }
+  let r;
+  if (isGroup) {
+    r = await fetch('/api/group/messages', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id: groupId, from: me, text, type: type || 'text' }) });
+  } else {
+    r = await fetch('/api/messages', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id, from: me, text, type: type || 'text' }) });
+  }
+  const d = await r.json();
+  if (!d.ok) { showToast(d.error || 'Ошибка'); return; }
+  if (peerLogin) s.emit('typing', { from: me, to: peerLogin, typing: false });
+  showToast('Отправлено ✓');
+}
+
+async function sendAttachment(att) {
+  if (!canPost) return;
+  if (userFrozen) { showToast('🚫 Аккаунт заморожен'); return; }
+  let r;
+  if (isGroup) {
+    r = await fetch('/api/group/messages', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id: groupId, from: me, text: '', type: 'text', attachment: att }) });
+  } else {
+    r = await fetch('/api/messages', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id, from: me, text: '', type: 'text', attachment: att }) });
+  }
+  const d = await r.json();
+  if (!d.ok) { showToast(d.error || 'Ошибка'); return; }
+  showToast('Файл отправлен ✓');
+}
+
+async function send() {
+  const inp = document.getElementById('m');
+  const v = inp.value.trim(); if (!v) return;
+  inp.value = ''; await sendMessage(v, 'text');
+  document.getElementById('mic').textContent = '🎤';
+  document.getElementById('mic').classList.remove('rec');
+}
+
+function micOrSend() {
+  const inp = document.getElementById('m');
+  if (inp.value.trim()) send();
+  else voice();
+}
+document.getElementById('m').addEventListener('input', function() {
+  const b = document.getElementById('mic');
+  if (b.disabled) return;
+  b.textContent = this.value.trim() ? '➤' : '🎤';
+});
+
+function openGift() {
+  const target = isDm ? id.slice(3) : '';
+  location.href = '/market' + (target ? '?to=' + encodeURIComponent(target) : '');
+}
+
+function pickFile() {
+  if (userFrozen) { showToast('🚫 Аккаунт заморожен'); return; }
+  document.getElementById('fileInput').click();
+}
+
+function compressImage(file, maxDim, quality) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      canvas.toBlob((blob) => {
+        if (!blob) { reject(new Error('canvas пустой')); return; }
+        resolve(blob);
+      }, 'image/jpeg', quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('не удалось прочитать изображение')); };
+    img.src = url;
+  });
+}
+
+function blobToDataURL(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(new Error('FileReader ошибка'));
+    r.readAsDataURL(blob);
+  });
+}
+
+async function onFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  e.target.value = '';
+  if (file.size > 20 * 1024 * 1024) { showToast('Файл больше 20 МБ'); return; }
+  showToast('Загрузка...');
+  try {
+    let sendFile = file;
+    let sendName = file.name;
+    let sendMime = file.type || 'application/octet-stream';
+    let kind = 'file';
+    if (sendMime.startsWith('image/')) {
+      kind = 'image';
+      try {
+        showToast('Сжимаем фото...');
+        const blob = await compressImage(file, 1600, 0.85);
+        sendFile = blob;
+        sendMime = 'image/jpeg';
+        sendName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+      } catch (ce) {}
+    } else if (sendMime.startsWith('video/')) {
+      kind = 'video';
+    }
+    const dataUrl = await blobToDataURL(sendFile);
+    const r = await fetch('/api/upload', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ login: me, data: dataUrl, name: sendName, mime: sendMime, kind })
+    });
+    let d = null;
+    try { d = await r.json(); } catch(je) { showToast('Сервер вернул ' + r.status); return; }
+    if (!r.ok || !d.ok) { showToast('Сервер: ' + r.status + ' ' + (d && d.error ? d.error : '')); return; }
+    await sendAttachment({ url: d.url, name: d.name, size: d.size, mime: d.mime, kind: d.kind });
+  } catch(err) {
+    showToast('Ошибка: ' + (err && err.message ? err.message : String(err)));
+    console.error(err);
+  }
+}
+
+let reactPanel = null;
+function openReactPanel(btn, time) {
+  if (reactPanel) { reactPanel.remove(); reactPanel = null; return; }
+  const panel = document.createElement('div');
+  panel.className = 'react-panel';
+  REACTIONS.forEach(emoji => {
+    const b = document.createElement('button');
+    b.textContent = emoji;
+    b.onclick = (ev) => { ev.stopPropagation(); toggleReaction(time, emoji); panel.remove(); reactPanel = null; };
+    panel.appendChild(b);
+  });
+  btn.parentElement.appendChild(panel);
+  reactPanel = panel;
+  setTimeout(() => {
+    document.addEventListener('click', function close(ev) {
+      if (reactPanel && !reactPanel.contains(ev.target)) { reactPanel.remove(); reactPanel = null; }
+      document.removeEventListener('click', close);
+    });
+  }, 50);
+}
+async function toggleReaction(time, emoji) {
+  const r = await fetch('/api/messages/react', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ id, login: me, time, emoji })
+  });
+  const d = await r.json();
+  if (!d.ok) { showToast(d.error || 'Ошибка'); return; }
+  const m = messages.find(x => x.time === time);
+  if (m) m.reactions = d.reactions;
+  redraw();
+}
+
+async function editMessage(time) {
+  const m = messages.find(x => x.time === time);
+  if (!m) return;
+  const newText = prompt('Изменить сообщение:', m.text || '');
+  if (newText === null) return;
+  const trimmed = newText.trim();
+  if (!trimmed) { showToast('Текст не может быть пустым'); return; }
+  if (trimmed === m.text) return;
+  const r = await fetch('/api/messages/edit', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ id, login: me, time, text: trimmed })
+  });
+  const d = await r.json();
+  if (!d.ok) { showToast(d.error || 'Ошибка'); return; }
+  showToast('Изменено');
+}
+
+async function deleteMsg(time) {
+  if (!confirm('Удалить это сообщение?')) return;
+  const r = await fetch('/api/messages/delete', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ id, login: me, time })
+  });
+  const d = await r.json();
+  if (!d.ok) { showToast(d.error || 'Ошибка'); return; }
+  showToast('Удалено');
+}
+
+async function clearChat() {
+  if (!confirm('Очистить историю этого чата?')) return;
+  const r = await fetch('/api/chats/clear', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ login: me, id }) });
+  const d = await r.json();
+  if (!d.ok) { showToast(d.error || 'Ошибка'); return; }
+  messages = []; chat.innerHTML = ''; showEmpty();
+}
+async function deleteChat() {
+  if (!confirm('Удалить этот чат?')) return;
+  const r = await fetch('/api/chats/delete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ login: me, id }) });
+  const d = await r.json();
+  if (!d.ok) { showToast(d.error || 'Ошибка'); return; }
+  location.href = '/chats';
+}
+
+const STICKERS = ['😀','😂','🥰','😎','🤔','😴','👍','❤️','🔥','🎉','😢','😡','🥳','😍','🤗','🙏','💪','✨','🌟','🍕','⚽','🎮','🚀','🐱','🐶','🌸','🎁','💎','🎂','☕','🍀','🌈','👻','💩','🤡','👽'];
+const sp = document.getElementById('stickerPanel');
+STICKERS.forEach(e => {
+  const b = document.createElement('button');
+  b.className = 'sticker-item'; b.textContent = e;
+  b.onclick = () => { toggleStickers(false); sendMessage(e, 'sticker'); };
+  sp.appendChild(b);
+});
+function toggleStickers(force) {
+  const p = document.getElementById('stickerPanel');
+  if (typeof force === 'boolean') p.classList.toggle('show', force); else p.classList.toggle('show');
+}
+
+function openFwd(i) { fwdIndex = i; loadFwdTargets(); document.getElementById('fwdModal').classList.add('show'); }
+function closeFwd() { document.getElementById('fwdModal').classList.remove('show'); fwdIndex = -1; }
+async function loadFwdTargets() {
+  const list = document.getElementById('fwdList');
+  list.innerHTML = '<div style="text-align:center;color:#888;padding:12px">Загрузка...</div>';
+  const r = await fetch('/api/users'); const d = await r.json();
+  const users = (d.users || []).filter(u => u.login !== me);
+  let html = '';
+  html += fwdRow('saved', 'Избранное', 'Сохранённые сообщения', '💌', '#2b5278');
+  html += fwdRow('ronigram', 'Ronigram', 'Служебные уведомления', 'R', '#4ea4f6', true);
+  for (const u of users) html += fwdRow('dm:' + u.login, u.name || u.login, u.username || '', (u.name || u.login)[0].toUpperCase(), '#4ea4f6', u.verified, u.avatar);
+  list.innerHTML = html;
+}
+function fwdRow(target, name, sub, letter, bg, verified, avatarImg) {
+  const av = avatarImg ? '<img src="' + avatarImg + '">' : escapeHtml(letter);
+  return '<div class="fwd-item" onclick="doForward(\'' + target.replace(/'/g, "\\'") + '\')">' +
+    '<div class="fwd-av" style="background:' + bg + '">' + av + '</div>' +
+    '<div><div class="fwd-name">' + escapeHtml(name) + (verified ? ' <span class="tick">✓</span>' : '') + '</div>' +
+    '<div class="fwd-sub">' + escapeHtml(sub || '') + '</div></div></div>';
+}
+async function doForward(target) {
+  const m = messages[fwdIndex]; if (!m) { closeFwd(); return; }
+  const r = await fetch('/api/messages/forward', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ from: me, to: target, text: m.text || '', type: m.type || 'text', url: m.url || '', originalFrom: m.from }) });
+  const d = await r.json(); closeFwd();
+  if (!d.ok) { showToast(d.error || 'Ошибка пересылки'); return; }
+  showToast('Переслано');
+  if (target === id) loadMessages();
+}
+
+let rec = null, ch = [], on = false;
+async function voice() {
+  if (!canPost) return;
+  if (userFrozen) { showToast('🚫 Аккаунт заморожен'); return; }
+  const b = document.getElementById('mic');
+  if (!on) {
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+      rec = new MediaRecorder(st); ch = [];
+      rec.ondataavailable = e => ch.push(e.data);
+      rec.onstop = async () => {
+        const blob = new Blob(ch, { type: 'audio/webm' });
+        const fr = new FileReader();
+        fr.onloadend = () => {
+          if (isGroup) fetch('/api/group/voice', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id: groupId, from: me, audio: fr.result }) });
+          else fetch('/api/voice', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ id, from: me, audio: fr.result }) });
+        };
+        fr.readAsDataURL(blob);
+        st.getTracks().forEach(t => t.stop());
+      };
+      rec.start(); on = true; b.textContent = '⏹'; b.classList.add('rec');
+    } catch (e) { alert('Микрофон: ' + e.message); }
+  } else {
+    rec.stop(); on = false; b.textContent = '🎤'; b.classList.remove('rec');
+  }
+}
+
+function openSearch() { document.getElementById('searchModal').classList.add('show'); document.getElementById('sInput').focus(); }
+function closeSearch() { document.getElementById('searchModal').classList.remove('show'); document.getElementById('sResults').innerHTML = ''; document.getElementById('sInput').value = ''; }
+let sTimer = null;
+function doSearch() {
+  clearTimeout(sTimer);
+  sTimer = setTimeout(async () => {
+    const q = document.getElementById('sInput').value.trim();
+    if (!q) { document.getElementById('sResults').innerHTML = ''; return; }
+    const r = await fetch('/api/messages/search?login=' + encodeURIComponent(me) + '&q=' + encodeURIComponent(q) + '&chat=' + encodeURIComponent(id));
+    const d = await r.json();
+    const res = d.results || [];
+    document.getElementById('sResults').innerHTML = res.length
+      ? res.map(x => `<div class="s-res" onclick="scrollToTime(${x.time})"><div class="s-meta">${escapeHtml(x.from)} · ${new Date(x.time).toLocaleString('ru-RU')}</div><div class="s-text">${escapeHtml(x.text)}</div></div>`).join('')
+      : '<div style="color:#888;text-align:center;padding:12px">Ничего не найдено</div>';
+  }, 300);
+}
+function scrollToTime(time) {
+  const el = document.querySelector('[data-time="' + time + '"]');
+  closeSearch();
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.style.outline = '2px solid #4ea4f6';
+    setTimeout(() => el.style.outline = '', 2000);
+  }
+}
+
+let marking = false;
+async function markRead() {
+  if (marking) return;
+  marking = true;
+  try {
+    await fetch('/api/messages/read', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ id, reader: me })
+    });
+  } catch (e) {}
+  setTimeout(() => { marking = false; }, 150);
+}
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden) markRead(); });
+window.addEventListener('focus', () => markRead());
+window.addEventListener('pageshow', () => markRead());
+</script>
+<script src="/auth-guard.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Настройки</title>
+<style>
+body{font-family:-apple-system,Roboto,Arial,sans-serif;background:#000;color:#fff;margin:0;padding:16px;padding-bottom:70px}
+header{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+header a{color:#4ea4f6;text-decoration:none;font-size:20px}
+.row{background:#1c1c1e;padding:14px 16px;margin-bottom:8px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+.row a{color:#4ea4f6;text-decoration:none}
+.btn{background:#4ea4f6;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0d0d0d;display:flex;justify-content:space-around;padding:10px 0}
+.nav a{color:#888;text-decoration:none;font-size:12px}
+</style><link rel="stylesheet" href="/theme.css"><link rel="icon" href="/favicon.png"></head><body>
+<header><a href="/chats">←</a><h2 style="margin:0">Настройки</h2></header>
+<div class="row"><a href="/profile">👤 Профиль</a></div>
+<div class="row"><a href="/change-password">🔐 Сменить пароль</a></div>
+<div class="row"><a href="/chat?id=dm:support">🆘 Поддержка (@support)</a></div>
+<div class="row"><a href="/sessions">🔐 Активные сеансы</a></div>
+<div class="row"><a href="/market">🎁 NFT-маркет</a></div>
+<div class="row"><a href="/forgot">🔑 Забыли пароль?</a></div>
+<div class="row"><span>Код входа от Ronigram</span><button class="btn" onclick="sendCode()">Отправить код</button></div>
+<div class="row"><a href="/constructor">🎨 Конструктор HTML</a></div>
+<div class="row"><a href="/download">📱 Скачать APK</a></div>
+<div id="adm" style="display:none" class="row"><a href="/admin">🛡️ Админ-панель</a></div>
+
+<div class="row" style="margin-top:20px;background:#2a1215;border:1px solid #ff4d4d">
+  <span style="color:#ff6b91;font-weight:700">🚪 Выйти из аккаунта</span>
+  <button id="logoutBtn" class="btn" style="background:#ff3b6b" onclick="logout()">Выйти</button>
+</div>
+
+<div class="nav"><a href="/contacts">Контакты</a><a href="/calls">Звонки</a><a href="/chats">Чаты</a><a href="/market">Маркет</a><a href="/settings">Настройки</a></div>
+<script>
+const l=localStorage.getItem('ronigram_login')||'ronigram';
+fetch('/api/settings/'+encodeURIComponent(l)).then(r=>r.json()).then(d=>{if(d.role==='admin')document.getElementById('adm').style.display='flex';});
+async function sendCode(){
+  const r=await fetch('/api/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login:l})});
+  const d=await r.json();
+  if(d.ok){alert('Код отправлен в чат Ronigram');location.href='/chat?id=ronigram';}
+  else alert(d.error||'Ошибка');
+}
+</script><script src="/auth-guard.js"></script>
+<script>
+function logout() {
+  if (!confirm('Выйти из аккаунта?')) return;
+  localStorage.removeItem('ronigram_login');
+  localStorage.removeItem('ronigram_sid');
+  location.href = '/';
+}
+</script>
+
+<script>
+(function() {
+  const by = localStorage.getItem('ronigram_impersonated_by');
+  if (!by) return;
+  const banner = document.createElement('div');
+  banner.className = 'row';
+  banner.style.cssText = 'background:#2b1740;border:1px solid #b25cff;margin-bottom:12px';
+  banner.innerHTML = '<span style="color:#d4a5ff;font-weight:700">👑 Вы вошли как другой пользователь</span><button class="btn" style="background:#b25cff" onclick="backToAdmin()">Вернуться в ' + by + '</button>';
+  const header = document.querySelector('header');
+  if (header) header.after(banner);
+})();
+function backToAdmin() {
+  const by = localStorage.getItem('ronigram_impersonated_by');
+  if (!by) { location.href = '/admin'; return; }
+  localStorage.setItem('ronigram_login', by);
+  localStorage.removeItem('ronigram_impersonated_by');
+  location.href = '/admin';
+}
+</script>
+</body></html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ronigram — Группы и каналы</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, Roboto, Arial, sans-serif; background: #000; color: #fff; min-height: 100vh; padding-bottom: 90px; }
+  header { background: #17212b; padding: 12px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; }
+  header a { color: #4ea4f6; text-decoration: none; font-size: 20px; }
+  header h1 { font-size: 17px; flex: 1; text-align: center; }
+  .create { display: block; margin: 16px; background: #4ea4f6; color: #fff; text-align: center; padding: 16px; border-radius: 28px; text-decoration: none; font-weight: 700; border: none; width: calc(100% - 32px); font-size: 16px; cursor: pointer; }
+  .row { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #1a1a1a; align-items: center; cursor: pointer; }
+  .av { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; background: #4ea4f6; }
+  .av.channel { background: #b25cff; }
+  .name { font-weight: 600; font-size: 15px; }
+  .sub { font-size: 13px; color: #8a9aa9; margin-top: 2px; }
+  .empty { text-align: center; color: #8a9aa9; padding: 40px 20px; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0d0d0d; border-top: 1px solid #222; display: flex; justify-content: space-around; padding: 10px 0; }
+  .nav a { color: #888; text-decoration: none; font-size: 12px; }
+  .nav a.act { color: #4ea4f6; }
+  #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 100; align-items: center; justify-content: center; padding: 24px; }
+  #modal.show { display: flex; }
+  .m-box { background: #1c1c1e; border-radius: 20px; padding: 24px; width: 100%; max-width: 420px; }
+  .m-box h3 { text-align: center; margin-bottom: 16px; font-size: 18px; }
+  .m-box input, .m-box select, .m-box textarea { width: 100%; padding: 12px; margin-bottom: 10px; background: #242f3d; border: none; border-radius: 12px; color: #fff; font-size: 15px; outline: none; resize: none; }
+  .m-btn { width: 100%; padding: 14px; border: none; border-radius: 24px; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 6px; }
+  .m-primary { background: #4ea4f6; color: #fff; }
+  .m-cancel { background: #2a2a2e; color: #fff; }
+</style>
+<link rel="stylesheet" href="/theme.css"><link rel="icon" href="/favicon.png"></head>
+<body>
+<header><a href="/chats">←</a><h1>Группы и каналы</h1></header>
+<button class="create" onclick="openCreate()">+ Создать группу или канал</button>
+<div id="list"></div>
+
+<div class="nav">
+  <a href="/contacts">Контакты</a>
+  <a href="/calls">Звонки</a>
+  <a href="/chats">Чаты</a>
+  <a href="/groups" class="act">Группы</a>
+  <a href="/settings">Настройки</a>
+</div>
+
+<div id="modal" onclick="if(event.target.id==='modal') closeCreate()">
+  <div class="m-box">
+    <h3>Создать</h3>
+    <select id="cType">
+      <option value="group">👥 Группа — общение всех участников</option>
+      <option value="channel">📢 Канал — посты только от админов</option>
+    </select>
+    <input id="cName" placeholder="Название">
+    <textarea id="cDesc" rows="2" placeholder="Описание (необязательно)"></textarea>
+    <button class="m-btn m-primary" onclick="create()">Создать</button>
+    <button class="m-btn m-cancel" onclick="closeCreate()">Отмена</button>
+  </div>
+</div>
+
+<script src="/auth-guard.js"></script>
+<script>
+const me = localStorage.getItem('ronigram_login') || '';
+
+async function load() {
+  const r = await fetch('/api/groups?login=' + encodeURIComponent(me));
+  const d = await r.json();
+  const list = document.getElementById('list');
+  if (!d.groups || !d.groups.length) {
+    list.innerHTML = '<div class="empty">Пока нет групп и каналов.<br>Нажмите «+ Создать».</div>';
+    return;
+  }
+  list.innerHTML = d.groups.map(g => `
+    <div class="row" onclick="location.href='/chat?id=group:${g.id}'">
+      <div class="av ${g.type==='channel'?'channel':''}">${g.type==='channel'?'📢':'👥'}</div>
+      <div style="flex:1;min-width:0">
+        <div class="name">${escapeHtml(g.name)}</div>
+        <div class="sub">${g.type==='channel'?'Канал':'Группа'} · ${g.membersCount} участников</div>
+      </div>
+    </div>`).join('');
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function openCreate() { document.getElementById('modal').classList.add('show'); }
+function closeCreate() { document.getElementById('modal').classList.remove('show'); }
+async function create() {
+  const name = document.getElementById('cName').value.trim();
+  const type = document.getElementById('cType').value;
+  const description = document.getElementById('cDesc').value.trim();
+  if (!name) { alert('Введите название'); return; }
+  const r = await fetch('/api/groups/create', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ owner: me, name, type, description })
+  });
+  const d = await r.json();
+  if (!d.ok) { alert(d.error || 'Ошибка'); return; }
+  closeCreate();
+  location.href = '/chat?id=group:' + d.id;
+}
+load();
+</script>
+</body>
+</html>

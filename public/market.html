@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Купить подарок</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, Roboto, Arial, sans-serif; background: #000; color: #fff; min-height: 100vh; padding-bottom: 90px; }
+  header { position: sticky; top: 0; background: #000; z-index: 10; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  header a { color: #fff; text-decoration: none; font-size: 22px; }
+  header h1 { font-size: 18px; font-weight: 700; flex: 1; text-align: center; }
+  .balance { margin: 12px 16px; background: #1c1c1e; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .balance b { font-size: 20px; color: #ffd166; }
+  .tabs { display: flex; gap: 8px; padding: 8px 16px 12px; }
+  .tab { background: #1c1c1e; color: #aaa; border: none; border-radius: 18px; padding: 8px 16px; font-size: 14px; cursor: pointer; }
+  .tab.active { background: #2f3542; color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 12px; }
+  .card { position: relative; background: #151517; border-radius: 16px; padding: 18px 8px 12px; text-align: center; cursor: pointer; overflow: hidden; border: 1px solid #232326; }
+  .emoji { font-size: 58px; line-height: 1; margin-bottom: 10px; }
+  .name { font-size: 12px; color: #b8c0c8; margin-bottom: 10px; min-height: 30px; }
+  .price { display: inline-flex; align-items: center; gap: 4px; background: #2a2418; color: #ffd166; border-radius: 12px; padding: 4px 10px; font-size: 13px; font-weight: 700; }
+  .badge { position: absolute; top: 10px; right: -28px; background: #39c449; color: #003300; font-size: 11px; font-weight: 800; padding: 3px 30px; transform: rotate(45deg); }
+  .premium-box { margin: 12px 16px; background: linear-gradient(135deg, #2b1740, #4a2a6b); border-radius: 18px; padding: 20px 16px; text-align: center; border: 1px solid #6b3aa8; }
+  .premium-box h2 { font-size: 20px; margin-bottom: 6px; }
+  .premium-box p { font-size: 13px; color: #d4a5ff; margin-bottom: 14px; }
+  .premium-btn { background: linear-gradient(135deg, #ffd166, #ffb648); color: #3a2500; border: none; border-radius: 26px; padding: 14px 24px; font-size: 15px; font-weight: 800; cursor: pointer; width: 100%; }
+  .promo-box { margin: 12px 16px; background: #1c1c1e; border-radius: 14px; padding: 14px 16px; }
+  .promo-box h3 { font-size: 15px; margin-bottom: 10px; }
+  .promo-row { display: flex; gap: 8px; }
+  .promo-row input { flex: 1; background: #0f1722; border: 1px solid #223042; border-radius: 12px; padding: 12px 14px; color: #fff; font-size: 14px; outline: none; }
+  .promo-row button { background: #4ea4f6; border: none; color: #fff; border-radius: 12px; padding: 12px 16px; font-weight: 700; cursor: pointer; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0d0d0d; border-top: 1px solid #222; display: flex; justify-content: space-around; padding: 10px 0; z-index: 20; }
+  .nav a { color: #888; text-decoration: none; font-size: 12px; }
+  .nav a.act { color: #4ea4f6; }
+  #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 50; align-items: center; justify-content: center; padding: 24px; }
+  #modal.show { display: flex; }
+  .modal-box { background: #1c1c1e; border-radius: 20px; padding: 24px; width: 100%; max-width: 360px; text-align: center; }
+  .modal-emoji { font-size: 72px; margin-bottom: 8px; }
+  .modal-box h2 { font-size: 18px; margin-bottom: 6px; }
+  .modal-box p { color: #8a9aa9; font-size: 14px; margin-bottom: 16px; }
+  select { width: 100%; padding: 12px; background: #242f3d; color: #fff; border: none; border-radius: 12px; margin-bottom: 12px; font-size: 14px; }
+  .modal-btn { width: 100%; padding: 14px; border: none; border-radius: 24px; font-weight: 700; font-size: 15px; cursor: pointer; margin-bottom: 8px; }
+  .green { background: #4cd964; color: #000; }
+  .gray { background: #2a2a2e; color: #fff; }
+  #toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.9); color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 99999; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header><a href="/chats">←</a><h1>Маркет</h1></header>
+
+<div class="balance">
+  <div>Баланс: <b id="stars">0</b> ⭐</div>
+  <div id="premiumTag" style="color:#ffd166;font-weight:700;font-size:13px;display:none">⭐ Premium</div>
+</div>
+
+<div class="promo-box">
+  <h3>Промокод</h3>
+  <div class="promo-row">
+    <input id="promoInput" placeholder="Ronigram" autocomplete="off">
+    <button onclick="redeem()">Активировать</button>
+  </div>
+</div>
+
+<div class="premium-box">
+  <h2>⭐ Premium Ronigram</h2>
+  <p>100 000 звёзд — навсегда: до 1000 каналов и групп, звёздочка в профиле, платные сообщения</p>
+  <button class="premium-btn" id="premiumBtn" onclick="buyPremium()">Купить Premium за 100 000 ⭐</button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="all" onclick="setTab('all')">Все</button>
+  <button class="tab" data-tab="collection" onclick="setTab('collection')">Коллекционные</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="nav">
+  <a href="/contacts">Контакты</a>
+  <a href="/calls">Звонки</a>
+  <a href="/chats">Чаты</a>
+  <a href="/market" class="act">Маркет</a>
+  <a href="/settings">Настройки</a>
+</div>
+
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-emoji" id="mEmoji">🎁</div>
+    <h2 id="mName">Подарок</h2>
+    <p id="mPrice"></p>
+    <select id="mTo">
+      <option value="">— Оставить себе —</option>
+    </select>
+    <button class="modal-btn green" onclick="buy()">Купить</button>
+    <button class="modal-btn gray" onclick="closeModal()">Отмена</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const me = localStorage.getItem('ronigram_login') || '';
+let items = [], tab = 'all', selected = null;
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function render() {
+  const grid = document.getElementById('grid');
+  const list = tab === 'collection' ? items.filter(i => i.collection) : items;
+  grid.innerHTML = list.map(i => `
+    <div class="card" onclick="openModal('${i.id}')">
+      ${i.collection ? '<div class="badge">Маркет</div>' : ''}
+      <div class="emoji">${i.emoji}</div>
+      <div class="name">${i.name}</div>
+      <div class="price">⭐ ${i.price}${i.collection ? '+' : ''}</div>
+    </div>`).join('');
+}
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  render();
+}
+
+async function load() {
+  const r = await fetch('/api/market/items');
+  const d = await r.json();
+  items = d.items || [];
+  render();
+  await loadMe();
+}
+async function loadMe() {
+  const mr = await fetch('/api/market/me?login=' + encodeURIComponent(me));
+  const md = await mr.json();
+  if (md.ok) document.getElementById('stars').textContent = md.stars || 0;
+  const pr = await fetch('/api/profile/' + encodeURIComponent(me));
+  const pd = await pr.json();
+  if (pd.ok && pd.premium) {
+    document.getElementById('premiumTag').style.display = 'block';
+    document.getElementById('premiumBtn').disabled = true;
+    document.getElementById('premiumBtn').textContent = '✓ Premium активен';
+  }
+}
+
+async function redeem() {
+  const code = document.getElementById('promoInput').value.trim();
+  if (!code) { toast('Введите промокод'); return; }
+  const r = await fetch('/api/promo/redeem', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ login: me, code })
+  });
+  const d = await r.json();
+  if (!d.ok) { toast(d.error || 'Ошибка'); return; }
+  toast('🎉 ' + d.note + ' (+' + d.added + ' ⭐)');
+  document.getElementById('promoInput').value = '';
+  loadMe();
+}
+
+async function buyPremium() {
+  if (!confirm('Купить Premium за 100 000 звёзд?')) return;
+  const r = await fetch('/api/premium/buy', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ login: me })
+  });
+  const d = await r.json();
+  if (!d.ok) { toast(d.error || 'Ошибка'); return; }
+  toast('⭐ Premium активен! До 1000 групп и каналов доступно.');
+  loadMe();
+}
+
+function openModal(id) {
+  selected = items.find(i => i.id === id);
+  if (!selected) return;
+  document.getElementById('mEmoji').textContent = selected.emoji;
+  document.getElementById('mName').textContent = selected.name;
+  document.getElementById('mPrice').textContent = 'Цена: ⭐ ' + selected.price;
+  document.getElementById('modal').classList.add('show');
+  loadRecipients();
+}
+function closeModal() { document.getElementById('modal').classList.remove('show'); selected = null; }
+async function loadRecipients() {
+  const r = await fetch('/api/users'); const d = await r.json();
+  const sel = document.getElementById('mTo');
+  sel.innerHTML = '<option value="">— Оставить себе —</option>' +
+    (d.users || []).filter(u => u.login !== me).map(u => `<option value="${u.login}">${u.name} (${u.username})</option>`).join('');
+}
+async function buy() {
+  if (!selected) return;
+  const to = document.getElementById('mTo').value;
+  const r = await fetch('/api/market/buy', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ login: me, itemId: selected.id, to: to || undefined })
+  });
+  const d = await r.json();
+  if (!d.ok) { toast(d.error || 'Ошибка'); return; }
+  document.getElementById('stars').textContent = d.stars;
+  closeModal();
+  toast(to ? 'Подарок отправлен ' + to : 'Подарок в профиле');
+  if (to) setTimeout(() => location.href = '/chat?id=dm:' + encodeURIComponent(to), 800);
+}
+load();
+</script>
+<script src="/auth-guard.js"></script>
+</body>
+</html>

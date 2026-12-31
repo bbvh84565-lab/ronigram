@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Админ</title>
+<style>
+  body { font-family: -apple-system, Roboto, Arial, sans-serif; background: #000; color: #fff; margin: 0; padding: 16px; padding-bottom: 70px; }
+  .card { background: #1c1c1e; padding: 14px; border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .btn { padding: 8px 10px; border: none; border-radius: 8px; margin-left: 4px; cursor: pointer; font-size: 13px; }
+  .f { background: #f0ad4e; } .u { background: #4cd964; } .d { background: #ff3b6b; color: #fff; }
+  .v { background: #4ea4f6; color: #fff; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0d0d0d; display: flex; justify-content: space-around; padding: 10px 0; }
+  .nav a { color: #888; text-decoration: none; font-size: 12px; }
+</style>
+<link rel="stylesheet" href="/theme.css"><link rel="icon" href="/favicon.png"></head>
+<body>
+<h2>Админ-панель</h2>
+<div id="l"></div>
+<div class="nav">
+  <a href="/contacts">Контакты</a><a href="/calls">Звонки</a><a href="/chats">Чаты</a><a href="/groups">Группы</a><a href="/settings">Настройки</a>
+</div>
+<script src="/auth-guard.js"></script>
+<script>
+const adm = localStorage.getItem('ronigram_login') || '';
+async function load() {
+  const r = await fetch('/api/admin/users?login=' + encodeURIComponent(adm));
+  const d = await r.json();
+  if (!d.ok) { document.getElementById('l').textContent = 'Нет доступа (войдите как support)'; return; }
+  document.getElementById('l').innerHTML = (d.users || []).map(u => `
+    <div class="card">
+      <div>
+        <b>${u.deleted ? '👻 Удалённый аккаунт' : u.name} ${u.verified ? '✓' : ''}</b>
+        <div style="color:#888;font-size:12px">${u.login} · ${u.username} · ${u.role}${u.frozen ? ' · ЗАМОРОЖЕН' : ''}${u.deleted ? ' · УДАЛЁН' : ''}</div>
+      </div>
+      <div>
+        ${u.role !== 'admin' && u.login !== 'ronigram' && !u.deleted ? `
+          <button class="btn v" onclick="verify('${u.login}', ${!u.verified})">${u.verified ? 'Снять ✓' : 'Выдать ✓'}</button>
+          <button class="btn u" onclick="impersonate('${u.login}')">Войти</button>
+          <button class="btn ${u.frozen ? 'u' : 'f'}" onclick="act('${u.login}','${u.frozen ? 'unfreeze' : 'freeze'}')">${u.frozen ? 'Разморозить' : 'Заморозить'}</button>
+          <button class="btn d" onclick="act('${u.login}','delete')">Удалить</button>
+        ` : ''}
+      </div>
+    </div>`).join('');
+}
+async function act(target, action) {
+  if (action === 'delete' && !confirm('Удалить аккаунт ' + target + '? Пользователь потеряет доступ и сможет только зарегистрироваться заново.')) return;
+  await fetch('/api/admin/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ admin: adm, target, action }) });
+  load();
+}
+async function verify(target, verified) {
+  await fetch('/api/admin/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ admin: adm, target, verified }) });
+  load();
+}
+load();
+</script>
+
+<div id="reportsBlock" style="margin-top:24px">
+  <h2 style="font-size:18px;margin-bottom:10px">🚨 Жалобы</h2>
+  <div id="reportsList" style="color:#888;font-size:13px">Загрузка...</div>
+</div>
+<script>
+async function loadReports() {
+  const adm = localStorage.getItem('ronigram_login') || '';
+  const r = await fetch('/api/reports?login=' + encodeURIComponent(adm));
+  const d = await r.json();
+  const el = document.getElementById('reportsList');
+  if (!d.ok) { el.textContent = 'Нет доступа'; return; }
+  const reps = d.reports || [];
+  if (!reps.length) { el.textContent = 'Жалоб нет'; return; }
+  el.innerHTML = reps.map(x => `
+    <div class="card" style="flex-direction:column;align-items:flex-start;gap:4px">
+      <div><b>От:</b> @${x.from} → <b>На:</b> @${x.target}</div>
+      <div style="color:#ffb3b3;font-size:13px">Причина: ${x.reason}</div>
+      ${x.comment ? '<div style="color:#8a9aa9;font-size:12px">Комментарий: ' + x.comment + '</div>' : ''}
+      <div style="color:#666;font-size:11px">${new Date(x.time).toLocaleString('ru-RU')}</div>
+    </div>`).join('');
+}
+loadReports();
+</script>
+
+<script>
+async function impersonate(target) {
+  if (!confirm('Войти в аккаунт ' + target + '? Вы станете этим пользователем. Вернуться можно через /admin.')) return;
+  const adm = localStorage.getItem('ronigram_login') || '';
+  const r = await fetch('/api/admin/impersonate', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ admin: adm, target })
+  });
+  const d = await r.json();
+  if (!d.ok) { alert(d.error || 'Ошибка'); return; }
+  localStorage.setItem('ronigram_login', d.login);
+  localStorage.setItem('ronigram_sid', d.sid || '');
+  localStorage.setItem('ronigram_impersonated_by', adm);
+  location.href = '/chats';
+}
+</script>
+</body>
+</html>

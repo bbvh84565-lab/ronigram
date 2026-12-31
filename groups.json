@@ -1,0 +1,33 @@
+{
+  "list": {
+    "g1": {
+      "type": "group",
+      "name": "Ronigram",
+      "description": "",
+      "avatar": "",
+      "owner": "support",
+      "admins": [
+        "support"
+      ],
+      "members": [
+        "support"
+      ],
+      "createdAt": 1798545011142
+    },
+    "g2": {
+      "type": "channel",
+      "name": "Ronigram",
+      "description": "Welcom Ronigram",
+      "avatar": "",
+      "owner": "support",
+      "admins": [
+        "support"
+      ],
+      "members": [
+        "support"
+      ],
+      "createdAt": 1798545054369
+    }
+  },
+  "nextId": 3
+}

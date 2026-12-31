@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Забыли пароль</title>
+<style>
+body{font-family:-apple-system,Roboto,Arial,sans-serif;background:#000;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.w{width:100%;max-width:420px}
+h1{text-align:center;margin-bottom:8px}
+.d{text-align:center;color:#888;margin-bottom:24px;font-size:14px;line-height:1.4}
+input{width:100%;padding:14px;margin-bottom:12px;background:#1c1c1e;border:none;border-radius:12px;color:#fff;font-size:16px;box-sizing:border-box}
+.b{width:100%;padding:16px;border:none;border-radius:28px;font-size:16px;font-weight:700;margin-top:8px;cursor:pointer;display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+.blue{background:#4ea4f6;color:#fff}.green{background:#4cd964;color:#000}.gray{background:#1c1c1e;color:#fff}
+.err{color:#ff4d4d;text-align:center;margin-top:10px}
+.ok{color:#4cd964;text-align:center;margin-top:10px}
+</style><link rel="stylesheet" href="/theme.css"><link rel="icon" href="/favicon.png"></head><body>
+<div class="w">
+  <h1>Забыли пароль?</h1>
+  <div class="d">Введите логин — служебный аккаунт <b>Ronigram ✓</b> пришлёт код сброса в чат.<br>Затем введите код и новый пароль.</div>
+
+  <input id="l" placeholder="Ваш логин">
+  <button class="b blue" onclick="sendCode()">Отправить код в чат</button>
+
+  <input id="c" placeholder="Код из чата Ronigram" style="margin-top:16px">
+  <input id="p" type="password" placeholder="Новый пароль">
+  <button class="b green" onclick="reset()">Сбросить пароль</button>
+
+  <a class="b gray" href="/">← Ко входу</a>
+  <div class="err" id="e"></div>
+  <div class="ok" id="ok"></div>
+</div>
+<script>
+async function sendCode(){
+  const login=document.getElementById('l').value.trim();
+  const e=document.getElementById('e'); e.textContent=''; document.getElementById('ok').textContent='';
+  if(!login){e.textContent='Введите логин';return;}
+  const r=await fetch('/api/forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login})});
+  const d=await r.json();
+  if(!d.ok){e.textContent=d.error||'Ошибка';return;}
+  document.getElementById('ok').textContent='Код отправлен в чат Ronigram ✓. Откройте /chat?id=ronigram (или войдите снова), чтобы увидеть код.';
+}
+async function reset(){
+  const login=document.getElementById('l').value.trim();
+  const code=document.getElementById('c').value.trim();
+  const password=document.getElementById('p').value;
+  const e=document.getElementById('e'); e.textContent=''; document.getElementById('ok').textContent='';
+  const r=await fetch('/api/reset-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login,code,password})});
+  const d=await r.json();
+  if(!d.ok){e.textContent=d.error||'Ошибка';return;}
+  alert('Пароль изменён! Войдите с новым паролем.');
+  location.href='/';
+}
+</script><script src="/auth-guard.js"></script></body></html>

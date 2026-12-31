@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Регистрация</title>
+<style>
+body{font-family:-apple-system,Roboto,Arial,sans-serif;background:#000;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.w{width:100%;max-width:420px}
+h1{text-align:center;margin-bottom:12px}
+.ban{background:#2a1215;border:1px solid #ff4d4d;color:#ffb3b3;padding:12px;border-radius:12px;text-align:center;font-size:14px;margin-bottom:16px;display:none}
+input{width:100%;padding:14px;margin-bottom:12px;background:#1c1c1e;border:none;border-radius:12px;color:#fff;font-size:16px;box-sizing:border-box}
+.b{width:100%;padding:16px;border:none;border-radius:28px;font-size:16px;font-weight:700;margin-top:8px;cursor:pointer;display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+.blue{background:#4ea4f6;color:#fff}.gray{background:#1c1c1e;color:#fff}
+.err{color:#ff4d4d;text-align:center;margin-top:10px}
+</style><link rel="stylesheet" href="/theme.css"><link rel="icon" href="/favicon.png"></head><body>
+<div class="w"><h1>Регистрация</h1>
+<div class="ban" id="ban">Аккаунт был удалён администратором. Введите логин и пароль, чтобы зарегистрироваться заново.</div>
+<input id="l" placeholder="Логин"><input id="n" placeholder="Имя"><input id="p" type="password" placeholder="Пароль">
+<button class="b blue" onclick="go()">Создать аккаунт</button>
+<a class="b gray" href="/">Назад ко входу</a>
+<div class="err" id="e"></div></div>
+<script>
+const params=new URLSearchParams(location.search);
+if(params.get('deleted')==='1') document.getElementById('ban').style.display='block';
+if(params.get('login')) document.getElementById('l').value=params.get('login');
+async function go(){
+  const login=document.getElementById('l').value.trim(),name=document.getElementById('n').value.trim(),password=document.getElementById('p').value;
+  const r=await fetch((location.hostname.includes("onrender.com") ? "" : "https://onrender.com") + '/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login,name,password,phone:new URLSearchParams(location.search).get('phone')||''})});
+  const d=await r.json();
+  if(!d.ok){document.getElementById('e').textContent=d.error;return;}
+  localStorage.setItem('ronigram_login',d.login);
+  localStorage.setItem('ronigram_sid',d.sid||'');
+  alert('Аккаунт создан. Код подтверждения отправлен в чат Ronigram ✓');
+  location.href='/chat?id=ronigram';
+}
+</script><script src="/auth-guard.js"></script></body></html>

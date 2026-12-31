@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ronigram — Код входа</title>
+<link rel="icon" href="/favicon.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, Roboto, Arial, sans-serif;
+    background: #17171a; color: #fff;
+    min-height: 100vh; display: flex; flex-direction: column;
+    padding: 8px 16px 16px;
+  }
+  .top { padding: 6px 0 10px; }
+  .top a { color: #fff; text-decoration: none; font-size: 24px; }
+  .icon-wrap { display: flex; justify-content: center; margin: 14px 0 20px; }
+  h1 { text-align: center; font-size: 21px; font-weight: 700; margin-bottom: 12px; }
+  .sub { text-align: center; color: #8a9aa9; font-size: 14px; line-height: 1.5; padding: 0 14px; margin-bottom: 26px; }
+  .sub b { color: #cfe0f2; }
+  .codes { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; }
+  .cbox { width: 46px; height: 58px; border-radius: 12px; background: #232326; border: 2px solid #2c2c30; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #fff; transition: border-color .15s; }
+  .cbox.active { border-color: #4ea4f6; box-shadow: 0 0 0 3px rgba(78,164,246,.2); }
+  .cbox.error { border-color: #ff3b6b; }
+  .forgot { text-align: center; color: #6fb8ff; font-size: 14px; margin-bottom: 18px; cursor: pointer; display: block; }
+  .err { text-align: center; color: #ff6b91; font-size: 13px; min-height: 18px; margin-bottom: 8px; }
+  .keypad { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .key { background: #2a2a2e; border: none; border-radius: 12px; padding: 14px 0 12px; font-size: 24px; font-weight: 500; color: #fff; cursor: pointer; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .key:active { background: #3a3a40; }
+  .key .let { font-size: 10px; color: #8a9aa9; letter-spacing: 1px; margin-top: 2px; }
+  .key.wide { grid-column: span 1; }
+  .key.zero { grid-column: 2; }
+  .key.back { grid-column: 3; }
+  .key svg { width: 26px; height: 26px; }
+</style>
+</head>
+<body>
+<div class="top"><a href="/">←</a></div>
+
+<div class="icon-wrap">
+  <svg width="130" height="90" viewBox="0 0 130 90" fill="none">
+    <rect x="18" y="20" width="38" height="58" rx="6" stroke="#fff" stroke-width="3"/>
+    <rect x="46" y="12" width="72" height="46" rx="6" stroke="#fff" stroke-width="3"/>
+    <rect x="40" y="64" width="82" height="4" rx="2" fill="#fff"/>
+    <rect x="68" y="30" width="34" height="20" rx="5" fill="#7c8cff"/>
+    <text x="85" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1c2a">***</text>
+    <polygon points="74,49 80,49 74,55" fill="#7c8cff"/>
+  </svg>
+</div>
+
+<h1>Проверьте сообщения в Ronigram</h1>
+<div class="sub">Мы отправили код через Ronigram на другое устройство, где авторизован <b id="nick">—</b></div>
+
+<div class="codes" id="codes">
+  <div class="cbox active"></div>
+  <div class="cbox"></div>
+  <div class="cbox"></div>
+  <div class="cbox"></div>
+  <div class="cbox"></div>
+  <div class="cbox"></div>
+</div>
+
+<div class="err" id="err"></div>
+<a class="forgot" onclick="resend()">Не получили код?</a>
+
+<div class="keypad" id="keypad"></div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const login = (params.get('login') || '').toLowerCase().trim();
+const nickEl = document.getElementById('nick');
+nickEl.textContent = login || '—';
+
+let code = '';
+const boxes = document.querySelectorAll('.cbox');
+const errEl = document.getElementById('err');
+
+function render() {
+  boxes.forEach((b, i) => {
+    b.textContent = code[i] || '';
+    b.classList.toggle('active', i === code.length);
+    b.classList.remove('error');
+  });
+  if (code.length === 6) verify();
+}
+
+function press(d) {
+  errEl.textContent = '';
+  if (d === '⌫') {
+    code = code.slice(0, -1);
+  } else if (code.length < 6) {
+    code += d;
+  }
+  render();
+}
+
+document.addEventListener('keydown', e => {
+  if (/^[0-9]$/.test(e.key)) press(e.key);
+  else if (e.key === 'Backspace') press('⌫');
+});
+
+const keys = [
+  ['1',''], ['2','ABC'], ['3','DEF'],
+  ['4','GHI'], ['5','JKL'], ['6','MNO'],
+  ['7','PQRS'], ['8','TUV'], ['9','WXYZ']
+];
+const keypad = document.getElementById('keypad');
+keys.forEach(([d, let_]) => {
+  const b = document.createElement('button');
+  b.className = 'key';
+  b.innerHTML = d + (let_ ? '<span class="let">' + let_ + '</span>' : '');
+  b.onclick = () => press(d);
+  keypad.appendChild(b);
+});
+const zero = document.createElement('button');
+zero.className = 'key zero';
+zero.innerHTML = '0<span class="let">+</span>';
+zero.onclick = () => press('0');
+keypad.appendChild(zero);
+
+const back = document.createElement('button');
+back.className = 'key back';
+back.innerHTML = '⌫';
+back.onclick = () => press('⌫');
+keypad.appendChild(back);
+
+async function verify() {
+  errEl.textContent = '';
+  const r = await fetch('/api/login/verify', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ login, code })
+  });
+  const d = await r.json();
+  if (!d.ok) {
+    errEl.textContent = d.error || 'Неверный код';
+    boxes.forEach(b => b.classList.add('error'));
+    code = '';
+    setTimeout(() => { boxes.forEach(b => b.classList.remove('error')); render(); }, 500);
+    return;
+  }
+  localStorage.setItem('ronigram_login', d.login);
+  localStorage.setItem('ronigram_sid', d.sid || '');
+  location.href = '/chats';
+}
+
+async function resend() {
+  errEl.textContent = '';
+  const r = await fetch('/api/send-code-email', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ login })
+  });
+  let d;
+  try { d = await r.json(); } catch(e) { errEl.textContent = 'Сервер вернул ошибку ' + r.status; return; }
+  if (d.ok) {
+    alert('Код отправлен на почту: ' + (d.to || ''));
+  } else {
+    errEl.textContent = d.error || 'Ошибка отправки';
+  }
+}
+</script>
+</body>
+</html>

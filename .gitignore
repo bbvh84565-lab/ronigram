@@ -1,0 +1,7 @@
+node_modules/
+apkbuild/
+uploads/
+tunnel.log
+server.log
+deploy.sh
+repo_tmp.json

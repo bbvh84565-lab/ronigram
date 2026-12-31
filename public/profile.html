@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Профиль</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,Roboto,Arial,sans-serif;background:#000;color:#fff;min-height:100vh;padding-bottom:80px}
+header{background:#17212b;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
+header a{color:#4ea4f6;text-decoration:none;font-size:20px}
+header h1{font-size:17px;flex:1;text-align:center}
+.card{background:#17212b;border-radius:16px;margin:16px;padding:24px;text-align:center}
+.avatar-wrap{width:96px;height:96px;border-radius:50%;margin:0 auto 12px;position:relative;cursor:pointer;background:linear-gradient(135deg,#2b5278,#4ea4f6);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.avatar-wrap img{width:100%;height:100%;object-fit:cover;display:none}
+#avatarLetter{font-size:38px;font-weight:700}
+.cam{position:absolute;bottom:0;right:0;width:30px;height:30px;border-radius:50%;background:#4ea4f6;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #17212b}
+.name{font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+.tick{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:#4ea4f6;color:#fff;font-size:10px;font-weight:900}
+.uname{color:#4ea4f6;margin-top:4px}
+.bio{color:#8a9aa9;margin-top:8px;font-size:14px}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.btn{background:#4ea4f6;color:#fff;border:none;border-radius:14px;padding:12px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-size:14px}
+.btn.g{background:#4cd964;color:#000}
+.section{margin:16px}
+.field{background:#17212b;border-radius:12px;padding:12px 16px;margin-bottom:8px}
+.field label{display:block;font-size:12px;color:#8a9aa9;margin-bottom:4px}
+.field input{width:100%;background:#242f3d;border:none;border-radius:8px;padding:10px;color:#fff;outline:none}
+#editBox{display:none}
+.gifts{display:flex;flex-wrap:wrap;gap:10px;padding:0 16px}
+.gift{background:#151517;border:1px solid #232326;border-radius:14px;padding:10px 12px;text-align:center;min-width:84px}
+.gift .g-emoji{font-size:34px}
+.gift .g-name{font-size:11px;color:#b8c0c8;margin-top:4px}
+</style><link rel="stylesheet" href="/theme.css"><link rel="icon" href="/favicon.png"></head><body>
+<header><a href="/chats">←</a><h1>Профиль</h1></header>
+<div class="card">
+  <div class="avatar-wrap" id="avatarWrap" onclick="pickAvatar()">
+    <img id="avatarImg" alt="avatar">
+    <div id="avatarLetter">R</div>
+    <div class="cam" id="camBtn">📷</div>
+  </div>
+  <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="onFile(event)">
+  <div class="name"><span id="name">—</span><span id="tick" class="tick" style="display:none">✓</span></div>
+  <div class="uname" id="uname">—</div>
+  <div class="bio" id="bio"></div>
+  <div class="actions" id="otherActions" style="display:none">
+    <a class="btn g" id="writeBtn" href="#">Написать</a>
+    <button class="btn" style="background:#ff3b6b;border:none;cursor:pointer" onclick="openReport()">🚨 Пожаловаться</button>
+    <a class="btn" href="/calls">Позвонить</a>
+  </div>
+</div>
+
+<div class="section">
+  <h3 style="font-size:14px;color:#8a9aa9;margin-bottom:8px;padding-left:16px">Подарки</h3>
+  <div class="gifts" id="gifts"><span style="color:#666;font-size:13px;padding-left:16px">Пока нет подарков</span></div>
+</div>
+
+<div class="section" id="editBox">
+  <h3 style="font-size:14px;color:#8a9aa9;margin-bottom:8px">Редактировать</h3>
+  <div class="field"><label>Имя</label><input id="inName"></div>
+  <div class="field"><label>Юзернейм</label><input id="inUsername"></div>
+  <div class="field"><label>О себе</label><input id="inBio"></div>
+  <div class="field"><label>Email (для кода входа)</label><input id="inEmail" type="email" placeholder="you@example.com"></div>
+  <button class="btn" style="width:100%;margin-top:8px" onclick="save()">Сохранить</button>
+</div>
+
+<script>
+const params=new URLSearchParams(location.search);
+const me=localStorage.getItem('ronigram_login')||'';
+let target=(params.get('user')||me||'ronigram').toLowerCase();
+let currentAvatar='';
+
+function renderAvatar(url,name){
+  const img=document.getElementById('avatarImg');
+  const letter=document.getElementById('avatarLetter');
+  if(url){img.src=url;img.style.display='block';letter.style.display='none';}
+  else{img.style.display='none';letter.style.display='flex';letter.textContent=(name||'?')[0].toUpperCase();}
+}
+function renderGifts(gifts){
+  const box=document.getElementById('gifts');
+  if(!gifts || !gifts.length){box.innerHTML='<span style="color:#666;font-size:13px;padding-left:16px">Пока нет подарков</span>';return;}
+  box.innerHTML=gifts.map(g=>`<div class="gift"><div class="g-emoji">${g.emoji}</div><div class="g-name">${g.name}</div></div>`).join('');
+}
+
+async function load(){
+  const r=await fetch('/api/profile/'+encodeURIComponent(target));
+  const d=await r.json();
+  if(!d.ok){document.getElementById('name').textContent='Не найден';return;}
+  currentAvatar=d.avatar||'';
+  renderAvatar(currentAvatar,d.name||d.login);
+  document.getElementById('name').textContent=d.name||d.login;
+  document.getElementById('uname').textContent=d.username||('@'+d.login);
+  document.getElementById('bio').textContent=d.bio||'';
+  document.getElementById('tick').style.display=d.verified?'inline-flex':'none';
+  renderGifts(d.gifts||[]);
+  const isMe=!params.get('user')||target===me;
+  document.getElementById('editBox').style.display=isMe?'block':'none';
+  document.getElementById('camBtn').style.display=isMe?'flex':'none';
+  document.getElementById('otherActions').style.display=isMe?'none':'flex';
+  if(!isMe){
+    document.getElementById('writeBtn').href='/chat?id='+(d.login==='ronigram'?'ronigram':'dm:'+encodeURIComponent(d.login));
+  }else{
+    document.getElementById('inName').value=d.name||'';
+    document.getElementById('inUsername').value=d.username||'';
+    document.getElementById('inBio').value=d.bio||'';
+  document.getElementById('inEmail').value=d.email||'';
+  }
+}
+function pickAvatar(){
+  if(target!==me && params.get('user')) return;
+  document.getElementById('fileInput').click();
+}
+function onFile(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=async()=>{
+    const dataUrl=reader.result;
+    renderAvatar(dataUrl,document.getElementById('name').textContent);
+    const r=await fetch('/api/profile/avatar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login:target,avatar:dataUrl})});
+    const d=await r.json();
+    if(!d.ok){alert(d.error||'Ошибка загрузки');return;}
+    currentAvatar=d.avatar;
+    renderAvatar(currentAvatar,document.getElementById('name').textContent);
+  };
+  reader.readAsDataURL(file);
+}
+async function save(){
+  const body={login:target,name:document.getElementById('inName').value,username:document.getElementById('inUsername').value,bio:document.getElementById('inBio').value};
+  const r=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(d.ok){alert('Профиль сохранён');load();}
+  else alert(d.error||'Ошибка');
+}
+load();
+</script><script src="/auth-guard.js"></script>
+<div id="reportModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center;padding:24px;">
+  <div style="background:#1c1c1e;border-radius:20px;padding:24px;width:100%;max-width:380px;">
+    <h3 style="text-align:center;margin-bottom:14px;color:#fff">Пожаловаться на <span id="reportNick"></span></h3>
+    <select id="reportReason" style="width:100%;padding:12px;background:#242f3d;color:#fff;border:none;border-radius:12px;margin-bottom:10px;font-size:14px">
+      <option value="Спам">Спам / рассылка</option>
+      <option value="Мошенничество">Мошенничество / обман</option>
+      <option value="Оскорбления">Оскорбления / травля</option>
+      <option value="Порно / 18+">Порно / 18+ контент</option>
+      <option value="Насилие">Насилие / угрозы</option>
+      <option value="Фейк / клон">Фейк / клон аккаунта</option>
+      <option value="Другое">Другое</option>
+    </select>
+    <textarea id="reportComment" rows="3" placeholder="Комментарий (необязательно)" style="width:100%;padding:12px;background:#242f3d;color:#fff;border:none;border-radius:12px;margin-bottom:12px;font-size:14px;outline:none;resize:none;box-sizing:border-box"></textarea>
+    <button onclick="sendReport()" style="width:100%;padding:14px;border:none;border-radius:24px;background:#ff3b6b;color:#fff;font-weight:700;font-size:15px;cursor:pointer;margin-bottom:8px">Отправить жалобу</button>
+    <button onclick="closeReport()" style="width:100%;padding:14px;border:none;border-radius:24px;background:#2a2a2e;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Отмена</button>
+  </div>
+</div>
+<script>
+function openReport() {
+  document.getElementById('reportNick').textContent = '@' + target;
+  document.getElementById('reportModal').style.display = 'flex';
+}
+function closeReport() {
+  document.getElementById('reportModal').style.display = 'none';
+}
+async function sendReport() {
+  const reason = document.getElementById('reportReason').value;
+  const comment = document.getElementById('reportComment').value.trim();
+  const r = await fetch('/api/report', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ from: me, target, reason, comment })
+  });
+  const d = await r.json();
+  if (!d.ok) { alert(d.error || 'Ошибка'); return; }
+  closeReport();
+  alert('Жалоба отправлена администрации');
+}
+</script>
+</body></html>

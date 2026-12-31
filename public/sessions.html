@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Активные сеансы</title>
+<style>
+body{font-family:-apple-system,Roboto,Arial,sans-serif;background:#000;color:#fff;margin:0;padding:16px;padding-bottom:80px}
+header{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+header a{color:#4ea4f6;text-decoration:none;font-size:20px}
+h1{font-size:18px;margin:0}
+.sess{background:#1c1c1e;border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+.ico{width:42px;height:42px;border-radius:50%;background:#2b5278;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.info{flex:1;min-width:0}
+.dev{font-weight:600;font-size:15px}
+.meta{color:#8a9aa9;font-size:12px;margin-top:2px}
+.cur{color:#4cd964;font-size:12px;font-weight:700;margin-top:2px}
+.btn{background:#ff3b6b;color:#fff;border:none;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer}
+.btn.all{background:#4ea4f6;width:100%;padding:14px;border-radius:24px;font-size:15px;margin-top:10px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#0d0d0d;border-top:1px solid #222;display:flex;justify-content:space-around;padding:10px 0}
+.bottom a{color:#888;text-decoration:none;font-size:12px}
+</style><link rel="stylesheet" href="/theme.css"><link rel="icon" href="/favicon.png"></head><body>
+<header><a href="/settings">←</a><h1>Активные сеансы</h1></header>
+<div id="list"></div>
+<button class="btn all" onclick="termAll()">Завершить все остальные сеансы</button>
+<div class="bottom">
+  <a href="/contacts">Контакты</a><a href="/calls">Звонки</a><a href="/chats">Чаты</a><a href="/market">Маркет</a><a href="/settings">Настройки</a>
+</div>
+<script>
+const login=localStorage.getItem('ronigram_login')||'';
+const curSid=localStorage.getItem('ronigram_sid')||'';
+async function load(){
+  const r=await fetch('/api/sessions?login='+encodeURIComponent(login));
+  const d=await r.json();
+  if(!d.ok){document.getElementById('list').innerHTML='<p style="color:#888">Нет данных</p>';return;}
+  const list=d.sessions||[];
+  document.getElementById('list').innerHTML=list.map(s=>`
+    <div class="sess">
+      <div class="ico">${s.device.includes('Android')?'📱':(s.device.includes('iPhone')?'📱':'💻')}</div>
+      <div class="info">
+        <div class="dev">${s.device}</div>
+        <div class="meta">IP: ${s.ip} · вход: ${new Date(s.time).toLocaleString('ru-RU')}</div>
+        ${s.id===curSid?'<div class="cur">● Это устройство</div>':''}
+      </div>
+      ${s.id===curSid?'':'<button class="btn" onclick="term(\''+s.id+'\')">Завершить</button>'}
+    </div>`).join('') || '<p style="color:#888">Нет активных сеансов</p>';
+}
+async function term(sid){
+  await fetch('/api/sessions/terminate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login,sid})});
+  load();
+}
+async function termAll(){
+  if(!confirm('Завершить все сеансы кроме текущего?'))return;
+  await fetch('/api/sessions/terminate-all',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login,keepSid:curSid})});
+  load();
+}
+load();
+</script><script src="/auth-guard.js"></script></body></html>

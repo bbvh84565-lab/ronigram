@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Звонки</title>
+<style>body{font-family:-apple-system,Roboto,Arial,sans-serif;background:#000;color:#fff;margin:0;padding-bottom:70px}header{background:#17212b;padding:12px 16px;display:flex;gap:12px;align-items:center}header a{color:#4ea4f6;text-decoration:none;font-size:20px}.row{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid #1a1a1a;align-items:center}.av{width:46px;height:46px;border-radius:50%;background:#4ea4f6;display:flex;align-items:center;justify-content:center;font-weight:700}.btn{background:#4cd964;color:#000;padding:8px 12px;border-radius:14px;border:none;font-weight:700}.btn:disabled{background:#333;color:#777}.nav{position:fixed;bottom:0;left:0;right:0;background:#0d0d0d;display:flex;justify-content:space-around;padding:10px 0}.nav a{color:#888;text-decoration:none;font-size:12px}.nav a.act{color:#4ea4f6}#mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:99}#mod.sh{display:flex}.rb{width:64px;height:64px;border-radius:50%;border:none;font-size:24px;cursor:pointer}.acc{background:#4cd964}.rej{background:#ff3b6b;color:#fff}.end{background:#ff3b6b;color:#fff;padding:14px 28px;border-radius:28px;border:none;font-size:16px}</style><link rel="stylesheet" href="/theme.css"><link rel="icon" href="/favicon.png"></head><body>
+<header><a href="/chats">←</a><h1 style="font-size:17px;margin:0">Звонки (WebRTC)</h1></header>
+<div id="list"></div>
+<div class="nav"><a href="/contacts">Контакты</a><a href="/calls" class="act">Звонки</a><a href="/chats">Чаты</a><a href="/volunteers">Волонтёры</a><a href="/settings">Настройки</a></div>
+<div id="mod"><h2 id="mt"></h2><p id="ms" style="color:#aaa"></p><audio id="ra" autoplay></audio><div id="inc" style="display:none;gap:16px;margin-top:16px"><button class="rb acc" onclick="acc()">📞</button><button class="rb rej" onclick="rej()">✖</button></div><button class="end" id="eb" style="display:none;margin-top:16px" onclick="end()">Завершить</button></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const me=localStorage.getItem('ronigram_login')||'ronigram';
+const s=io(); let pc=null,ls=null,peer=null,off=null,onl=[],usrs=[];
+s.on('connect',()=>s.emit('online',me)); s.on('online-list',l=>{onl=l;draw();});
+fetch('/api/users').then(r=>r.json()).then(d=>{usrs=d.users||[];draw();});
+function draw(){document.getElementById('list').innerHTML=usrs.filter(u=>u.login!==me).map(u=>{const on=onl.includes(u.login);return `<div class="row"><div class="av">${(u.name||u.login)[0].toUpperCase()}</div><div style="flex:1"><div style="font-weight:600">${u.name}</div><div style="color:${on?'#4cd964':'#888'};font-size:12px">${on?'В сети':'Не в сети'}</div></div><button class="btn" ${on?'':'disabled'} onclick="call('${u.login}')">Позвонить</button></div>`}).join('');}
+async function mk(){pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});ls=await navigator.mediaDevices.getUserMedia({audio:true});ls.getTracks().forEach(t=>pc.addTrack(t,ls));pc.ontrack=e=>{document.getElementById('ra').srcObject=e.streams[0];};pc.onicecandidate=e=>{if(e.candidate&&peer)s.emit('call:ice',{from:me,to:peer,candidate:e.candidate});};}
+async function call(to){try{peer=to;await mk();const o=await pc.createOffer();await pc.setLocalDescription(o);s.emit('call:start',{from:me,to,offer:o});show('Звонок '+to+'...','Ожидание...','out');}catch(e){alert(e.message);}}
+s.on('call:incoming',({from,offer})=>{off={from,offer};peer=from;show('Входящий от '+from,'Принять?','in');});
+s.on('call:accepted',async({answer})=>{if(pc){await pc.setRemoteDescription(answer);show('Звонок активен',peer,'act');}});
+s.on('call:rejected',()=>{cl();alert('Отклонён');}); s.on('call:ended',()=>{cl();alert('Завершён');}); s.on('call:error',({message})=>{cl();alert(message);});
+s.on('call:ice',async({candidate})=>{if(pc&&candidate)try{await pc.addIceCandidate(candidate);}catch(e){}});
+async function acc(){if(!off)return;peer=off.from;await mk();await pc.setRemoteDescription(off.offer);const a=await pc.createAnswer();await pc.setLocalDescription(a);s.emit('call:accept',{from:me,to:peer,answer:a});off=null;show('Звонок активен',peer,'act');}
+function rej(){if(peer)s.emit('call:reject',{from:me,to:peer});cl();}
+function end(){if(peer)s.emit('call:end',{from:me,to:peer});cl();}
+function cl(){if(pc){pc.close();pc=null;}if(ls){ls.getTracks().forEach(t=>t.stop());ls=null;}peer=null;off=null;document.getElementById('mod').classList.remove('sh');}
+function show(t,sub,m){document.getElementById('mt').textContent=t;document.getElementById('ms').textContent=sub;document.getElementById('inc').style.display=m==='in'?'flex':'none';document.getElementById('eb').style.display=m==='in'?'none':'block';document.getElementById('mod').classList.add('sh');}
+</script><script src="/auth-guard.js"></script></body></html>

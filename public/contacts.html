@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Контакты</title>
+<style>
+body{font-family:-apple-system,Roboto,Arial,sans-serif;background:#000;color:#fff;margin:0;padding-bottom:70px}
+header{background:#17212b;padding:12px 16px;display:flex;gap:12px;align-items:center}
+header a{color:#4ea4f6;text-decoration:none;font-size:20px}
+.row{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid #1a1a1a;align-items:center;cursor:pointer}
+.av{width:46px;height:46px;border-radius:50%;background:#4ea4f6;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;flex-shrink:0}
+.av img{width:100%;height:100%;object-fit:cover}
+.tick{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:#4ea4f6;color:#fff;font-size:9px;font-weight:900;margin-left:4px}
+.btn{background:#4ea4f6;color:#fff;padding:8px 12px;border-radius:14px;text-decoration:none;font-size:13px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0d0d0d;display:flex;justify-content:space-around;padding:10px 0}
+.nav a{color:#888;text-decoration:none;font-size:12px}
+</style><link rel="stylesheet" href="/theme.css"><link rel="icon" href="/favicon.png"></head><body>
+<header><a href="/chats">←</a><h1 style="font-size:17px;margin:0">Контакты</h1></header>
+<div id="list"></div>
+<div class="nav"><a href="/contacts">Контакты</a><a href="/calls">Звонки</a><a href="/chats">Чаты</a><a href="/volunteers">Волонтёры</a><a href="/settings">Настройки</a></div>
+<script>
+const me=localStorage.getItem('ronigram_login')||'';
+function av(u){const n=u.name||u.login;return `<div class="av">${u.avatar?`<img src="${u.avatar}">`:n[0].toUpperCase()}</div>`;}
+fetch('/api/users').then(r=>r.json()).then(d=>{
+  document.getElementById('list').innerHTML=(d.users||[]).filter(u=>u.login!==me).map(u=>`
+    <div class="row" onclick="location.href='/profile?user=${encodeURIComponent(u.login)}'">
+      ${av(u)}
+      <div style="flex:1"><div style="font-weight:600">${u.name}${u.verified?'<span class="tick">✓</span>':''}</div><div style="color:#8a9aa9;font-size:13px">${u.username}</div></div>
+      <a class="btn" href="/chat?id=${u.login==='ronigram'?'ronigram':'dm:'+encodeURIComponent(u.login)}" onclick="event.stopPropagation()">Написать</a>
+    </div>`).join('');
+});
+</script><script src="/auth-guard.js"></script></body></html>

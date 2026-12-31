@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ronigram — Чаты</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+  body { font-family: -apple-system, Roboto, Arial, sans-serif; background: #000; color: #fff; margin: 0; padding-bottom: 80px; }
+  header { background: #17212b; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+  h1 { font-size: 18px; margin: 0; }
+  .chips { display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto; }
+  .chip { background: #1c1c1e; color: #fff; text-decoration: none; padding: 10px 14px; border-radius: 20px; font-size: 14px; white-space: nowrap; }
+  .chip.g { background: #12351f; color: #6df08d; } .chip.b { background: #102a43; color: #8cc8ff; } .chip.p { background: #2b1740; color: #d4a5ff; }
+  .row { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #1a1a1a; align-items: center; cursor: pointer; }
+  .av { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; flex-shrink: 0; overflow: hidden; }
+  .av img { width: 100%; height: 100%; object-fit: cover; }
+  .nm { font-weight: 600; display: flex; align-items: center; gap: 4px; }
+  .tick { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: #4ea4f6; color: #fff; font-size: 10px; font-weight: 900; flex-shrink: 0; }
+  .sb { color: #8a9aa9; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+  .time { color: #666; font-size: 12px; }
+  .badge { background: #4ea4f6; color: #fff; border-radius: 10px; padding: 2px 7px; font-size: 12px; font-weight: 700; min-width: 20px; text-align: center; }
+  .badge.many { background: #4ea4f6; }
+  .pin-btn { background: none; border: none; color: #4ea4f6; font-size: 18px; cursor: pointer; padding: 4px; flex-shrink: 0; }
+  .pin-btn.off { color: #444; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0d0d0d; border-top: 1px solid #222; display: flex; justify-content: space-around; padding: 10px 0; }
+  .nav a { color: #888; text-decoration: none; font-size: 12px; } .nav a.act { color: #4ea4f6; }
+</style>
+</head>
+<body>
+<header><h1>Ronigram</h1><a href="/settings" style="color:#4ea4f6;text-decoration:none">⚙️</a></header>
+<div class="chips">
+  <a class="chip b" href="/search">🔍 Поиск людей</a>
+  <a class="chip g" href="/volunteers">🟢 Волонтёры</a>
+  <a class="chip p" href="/groups">👥 Группы и каналы</a>
+  <a class="chip" href="/calls">📞 Звонки</a>
+  <a class="chip" href="/market">🎁 Маркет</a>
+  <a class="chip" href="/profile">👤 Профиль</a>
+</div>
+<div id="list"></div>
+<div class="nav">
+  <a href="/contacts">Контакты</a><a href="/calls">Звонки</a><a href="/chats" class="act">Чаты</a><a href="/groups">Группы</a><a href="/settings">Настройки</a>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const me = localStorage.getItem('ronigram_login') || '';
+let chatsCache = [];
+let reloadTimer = null;
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function scheduleLoad() {
+  if (reloadTimer) return;
+  reloadTimer = setTimeout(() => { reloadTimer = null; load(); }, 400);
+}
+
+async function load() {
+  try {
+    const r = await fetch('/api/chats?login=' + encodeURIComponent(me));
+    const d = await r.json();
+    chatsCache = d.chats || [];
+    render();
+  } catch(e) {}
+}
+
+function render() {
+  document.getElementById('list').innerHTML = chatsCache.map(c => {
+    const unread = c.unread || 0;
+    const badge = unread > 0 ? `<div class="badge">${unread > 99 ? '99+' : unread}</div>` : '';
+    return `
+    <div class="row" onclick="location.href='/chat?id=${encodeURIComponent(c.id)}'">
+      <div class="av" style="background:${c.bg || '#4ea4f6'}">${c.avatarImg ? '<img src="'+c.avatarImg+'">' : (c.avatar || '💬')}</div>
+      <div style="flex:1;min-width:0">
+        <div class="nm">${escapeHtml(c.name)}${c.verified?'<span class="tick">✓</span>':''}</div>
+        <div class="sb">${escapeHtml(c.sub||'')}</div>
+      </div>
+      <div class="right">
+        <div class="time">${c.time || ''}</div>
+        ${badge}
+      </div>
+      <button class="pin-btn ${c.pinned ? '' : 'off'}" onclick="event.stopPropagation(); togglePin('${c.id}', ${!c.pinned})" title="Закрепить">📌</button>
+    </div>`;
+  }).join('');
+}
+
+async function togglePin(id, pin) {
+  await fetch('/api/chats/pin', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ login: me, id, pin }) });
+  load();
+}
+
+const s = io();
+s.on('connect', () => s.emit('online', me));
+s.on('new-message', () => scheduleLoad());
+s.on('group-message', () => scheduleLoad());
+s.on('messages:read', () => scheduleLoad());
+s.on('message:deleted', () => scheduleLoad());
+
+load();
+setInterval(load, 15000);
+window.addEventListener('pageshow', load);
+window.addEventListener('focus', load);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+</script>
+<script src="/auth-guard.js"></script>
+</body>
+</html>

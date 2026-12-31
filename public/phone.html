@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ronigram — Телефон</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, Roboto, Arial, sans-serif; background: #fff; color: #111; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-size: 16px; }
+  header a, header span.next { color: #4ea4f6; text-decoration: none; cursor: pointer; }
+  header span.next.disabled { color: #b8c0c8; pointer-events: none; }
+  .title { text-align: center; font-size: 20px; margin-top: 8px; }
+  .sub { text-align: center; color: #666; font-size: 14px; padding: 12px 28px 18px; line-height: 1.4; }
+  .country { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #e5e5e5; cursor: pointer; font-size: 16px; }
+  .country .left { display: flex; align-items: center; gap: 10px; }
+  .phone-row { display: flex; align-items: center; gap: 10px; padding: 18px 16px; border-bottom: 2px solid #e5e5e5; }
+  .phone-row:focus-within { border-bottom-color: #4ea4f6; }
+  .prefix { font-size: 20px; font-weight: 600; }
+  .phone-row input { flex: 1; border: none; outline: none; font-size: 20px; color: #111; background: transparent; }
+  .phone-row input::placeholder { color: #b8c0c8; }
+  .terms { text-align: center; font-size: 12px; color: #888; padding: 18px 24px; line-height: 1.5; }
+  .terms a { color: #4ea4f6; text-decoration: none; }
+  .spacer { flex: 1; }
+  .keypad { background: #f1f3f5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px; }
+  .key { background: #fff; border: none; border-radius: 8px; padding: 10px 0 8px; font-size: 22px; font-weight: 500; cursor: pointer; box-shadow: 0 1px 0 #d5d9dd; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .key .letters { font-size: 9px; letter-spacing: 1px; color: #888; margin-top: 2px; }
+  .key:active { background: #e6e9ec; }
+  #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 50; align-items: flex-end; }
+  #modal.show { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-height: 70vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 16px; }
+  .modal-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; cursor: pointer; font-size: 16px; }
+  .modal-item:hover { background: #f1f3f5; }
+</style>
+<link rel="stylesheet" href="/theme.css"><link rel="icon" href="/favicon.png"></head>
+<body>
+<header>
+  <a href="/start">Назад</a>
+  <span class="next disabled" id="nextBtn" onclick="goNext()">Далее</span>
+</header>
+
+<div class="title">Телефон</div>
+<div class="sub">Проверьте код страны и введите номер Вашего телефона.</div>
+
+<div class="country" onclick="openCountries()">
+  <div class="left"><span id="flag">🇷🇺</span><span id="countryName">Russian Federation</span></div>
+  <span style="color:#aaa">›</span>
+</div>
+
+<div class="phone-row">
+  <span class="prefix" id="prefix">+7</span>
+  <input id="phone" placeholder="Номер телефона" inputmode="numeric" autocomplete="tel" maxlength="15">
+</div>
+
+<div class="terms">Регистрируясь, вы принимаете<br><a href="#">Пользовательское соглашение</a></div>
+
+<div class="spacer"></div>
+
+<div class="keypad" id="keypad"></div>
+
+<div id="modal" onclick="closeCountries(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-item" onclick="pickCountry('🇷🇺','Russian Federation','+7')">🇷🇺 Russian Federation <span style="color:#888">+7</span></div>
+    <div class="modal-item" onclick="pickCountry('🇰🇿','Kazakhstan','+7')">🇰🇿 Kazakhstan <span style="color:#888">+7</span></div>
+    <div class="modal-item" onclick="pickCountry('🇧🇾','Belarus','+375')">🇧🇾 Belarus <span style="color:#888">+375</span></div>
+    <div class="modal-item" onclick="pickCountry('🇺🇦','Ukraine','+380')">🇺🇦 Ukraine <span style="color:#888">+380</span></div>
+    <div class="modal-item" onclick="pickCountry('🇦🇲','Armenia','+374')">🇦🇲 Armenia <span style="color:#888">+374</span></div>
+    <div class="modal-item" onclick="pickCountry('🇬🇪','Georgia','+995')">🇬🇪 Georgia <span style="color:#888">+995</span></div>
+    <div class="modal-item" onclick="pickCountry('🇺🇸','United States','+1')">🇺🇸 United States <span style="color:#888">+1</span></div>
+  </div>
+</div>
+
+<script>
+const keys = [
+  ['1',''],['2','АБВГ'],['3','ДЕЖЗ'],
+  ['4','ИЙКЛ'],['5','МНОП'],['6','РСТУ'],
+  ['7','ФХЦЧ'],['8','ШЩЪЫ'],['9','ЬЭЮЯ'],
+  ['*',''],['0','+'],['⌫','']
+];
+const keypad = document.getElementById('keypad');
+keys.forEach(([d, letters]) => {
+  const b = document.createElement('button');
+  b.className = 'key';
+  b.innerHTML = d + (letters ? '<span class="letters">' + letters + '</span>' : '');
+  b.onclick = () => press(d);
+  keypad.appendChild(b);
+});
+
+const phoneInput = document.getElementById('phone');
+const prefixEl = document.getElementById('prefix');
+const nextBtn = document.getElementById('nextBtn');
+
+let prefix = '+7';
+let digits = '';
+
+function updateUI() {
+  phoneInput.value = digits;
+  nextBtn.classList.toggle('disabled', digits.length < 9);
+}
+function press(d) {
+  if (d === '⌫') {
+    digits = digits.slice(0, -1);
+  } else if (d === '*') {
+    return;
+  } else {
+    if (digits.length < 12) digits += d;
+  }
+  updateUI();
+}
+phoneInput.addEventListener('input', () => {
+  digits = phoneInput.value.replace(/\D/g, '').slice(0, 12);
+  updateUI();
+});
+
+function openCountries() { document.getElementById('modal').classList.add('show'); }
+function closeCountries(e) { if (e.target.id === 'modal') document.getElementById('modal').classList.remove('show'); }
+function pickCountry(flag, name, p) {
+  document.getElementById('flag').textContent = flag;
+  document.getElementById('countryName').textContent = name;
+  prefixEl.textContent = p;
+  prefix = p;
+  document.getElementById('modal').classList.remove('show');
+}
+
+async function goNext() {
+  if (digits.length < 9) return;
+  const phone = prefix + digits;
+  const r = await fetch('/api/phone/send-code', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone })
+  });
+  const d = await r.json();
+  if (!d.ok) { alert(d.error || 'Ошибка'); return; }
+  sessionStorage.setItem('ronigram_demo_code', d.code || '');
+  sessionStorage.setItem('ronigram_phone', phone);
+  location.href = '/verify?phone=' + encodeURIComponent(phone);
+}
+
+updateUI();
+</script>
+<script src="/auth-guard.js"></script></body>
+</html>
